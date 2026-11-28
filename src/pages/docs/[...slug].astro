@@ -1,0 +1,404 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { DOC_GROUPS, REPO_URL } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+  return docs.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: docs[i - 1], next: docs[i + 1], docs },
+  }));
+}
+
+const { entry, prev, next, docs } = Astro.props;
+const { Content, headings } = await render(entry);
+const path = `/docs/${entry.id}/`;
+const toc = headings.filter((h) => h.depth === 2);
+const groups = DOC_GROUPS.map((g) => ({
+  label: g.label,
+  docs: g.ids.map((id) => docs.find((d) => d.id === id)).filter((d) => d !== undefined),
+}));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: entry.data.title,
+  description: entry.data.description,
+  inLanguage: 'es',
+};
+---
+
+<Base title={`${entry.data.title} · Documentación de Selachi`} description={entry.data.description} path={path} type="article" jsonLd={jsonLd}>
+  <div class="container docs">
+    {/* Móvil: el mismo árbol dentro de un <details> (animado con createDetails del kit). */}
+    <details class="docs-nav-m" data-docs-details>
+      <summary>
+        <span class="docs-nav-m-label">Documentación</span>
+        <b>{entry.data.title}</b>
+      </summary>
+      <div class="docs-nav-m-body">
+        <nav class="mk-branch-nav" data-branch-nav aria-label="Documentación">
+          <ul>
+            {
+              groups.map((g) => (
+                <li data-open>
+                  <span>{g.label}</span>
+                  <ul>
+                    {g.docs.map((d) => (
+                      <li>
+                        <a href={`/docs/${d.id}/`} aria-current={d.id === entry.id ? 'page' : undefined}>
+                          {d.data.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </details>
+
+    <aside class="docs-side" transition:persist="docs-side">
+      <nav class="mk-branch-nav" data-branch-nav aria-label="Documentación">
+        <ul>
+          {
+            groups.map((g) => (
+              <li data-open>
+                <span>{g.label}</span>
+                <ul>
+                  {g.docs.map((d) => (
+                    <li>
+                      <a href={`/docs/${d.id}/`} aria-current={d.id === entry.id ? 'page' : undefined}>
+                        {d.data.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </aside>
+
+    <article class="docs-main">
+      <header class="docs-head">
+        <nav class="mk-breadcrumb" data-breadcrumb aria-label="Ruta de navegación">
+          <ol>
+            <li><a href="/">Inicio</a></li>
+            <li><a href="/docs/instalar/">Documentación</a></li>
+            <li><span aria-current="page">{entry.data.title}</span></li>
+          </ol>
+        </nav>
+        <h1 class="docs-title">{entry.data.title}</h1>
+        <p class="lead">{entry.data.description}</p>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <nav class="docs-pager" aria-label="Siguiente y anterior">
+        {
+          prev ? (
+            <a href={`/docs/${prev.id}/`} rel="prev" class="pager pager--prev">
+              <span>Anterior</span>
+              <b>{prev.data.title}</b>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next ? (
+            <a href={`/docs/${next.id}/`} rel="next" class="pager pager--next">
+              <span>Siguiente</span>
+              <b>{next.data.title}</b>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+      </nav>
+
+      <p class="docs-edit muted">
+        ¿Algo no coincide con tu versión? <a href={`${REPO_URL}/issues`}>Abre un issue</a>.
+      </p>
+    </article>
+
+    {
+      toc.length > 1 && (
+        <aside class="docs-toc" aria-labelledby="toc-title">
+          <p class="docs-toc-title" id="toc-title">
+            En esta página
+          </p>
+          <ul>
+            {toc.map((h) => (
+              <li>
+                <a href={`#${h.slug}`} data-toc-link>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .docs {
+    display: grid;
+    gap: var(--mk-space-8);
+    padding-block: var(--mk-space-6) var(--mk-space-16);
+  }
+  .docs-side,
+  .docs-toc {
+    display: none;
+  }
+  .docs-nav-m {
+    border-radius: var(--mk-radius-md);
+    background: var(--mk-surface-2);
+    box-shadow: inset 0 0 0 1px var(--sl-line);
+  }
+  .docs-nav-m > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--mk-space-2);
+    min-height: 52px;
+    padding: 0 var(--mk-space-4);
+    cursor: pointer;
+    font-size: 0.9375rem;
+    list-style: none;
+    border-radius: inherit;
+  }
+  .docs-nav-m > summary::-webkit-details-marker {
+    display: none;
+  }
+  .docs-nav-m-label {
+    color: var(--mk-muted);
+  }
+  .docs-nav-m > summary b {
+    font-weight: 600;
+  }
+  .docs-nav-m > summary::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    margin-left: auto;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.3s var(--mk-ease-click);
+  }
+  .docs-nav-m[open] > summary::after {
+    transform: translateY(2px) rotate(-135deg);
+  }
+  .docs-nav-m-body {
+    padding: 0 var(--mk-space-3) var(--mk-space-4);
+  }
+  .docs-main {
+    min-width: 0;
+    max-width: 760px;
+  }
+  .docs-head {
+    display: grid;
+    gap: var(--mk-space-3);
+    margin-bottom: var(--mk-space-8);
+  }
+  .docs-head .mk-breadcrumb {
+    min-height: 24px;
+    margin-bottom: var(--mk-space-2);
+  }
+  .docs-title {
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+    line-height: 1.08;
+  }
+
+  .docs-pager {
+    display: grid;
+    gap: var(--mk-space-3);
+    margin-top: var(--mk-space-12);
+  }
+  .pager {
+    display: grid;
+    gap: 2px;
+    padding: var(--mk-space-4) var(--mk-space-5);
+    border-radius: var(--mk-radius-md);
+    background: var(--mk-surface-2);
+    box-shadow: inset 0 0 0 1px var(--sl-line);
+    color: var(--mk-text);
+    text-decoration: none;
+    transition:
+      background-color 0.2s ease,
+      transform 0.3s var(--mk-ease-click);
+  }
+  .pager:hover {
+    background: var(--mk-surface-3);
+    text-decoration: none;
+  }
+  .pager:active {
+    transform: scale(0.98);
+  }
+  .pager span {
+    color: var(--mk-muted);
+    font-size: 0.8125rem;
+  }
+  .pager b {
+    font-weight: 600;
+  }
+  .pager--next {
+    text-align: right;
+  }
+  .docs-edit {
+    margin-top: var(--mk-space-8);
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 640px) {
+    .docs-pager {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 900px) {
+    .docs {
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: var(--mk-space-12);
+      padding-top: var(--mk-space-10);
+    }
+    .docs-nav-m {
+      display: none;
+    }
+    .docs-side {
+      display: block;
+      position: sticky;
+      top: 96px;
+      align-self: start;
+    }
+  }
+  @media (min-width: 1240px) {
+    .docs {
+      grid-template-columns: 220px minmax(0, 1fr) 200px;
+    }
+    .docs-toc {
+      display: block;
+      position: sticky;
+      top: 96px;
+      align-self: start;
+    }
+    .docs-toc-title {
+      margin-bottom: var(--mk-space-3);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .docs-toc ul {
+      display: grid;
+      gap: 2px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .docs-toc a {
+      display: block;
+      padding: 6px 12px;
+      border-left: 1.5px solid var(--sl-line-strong);
+      color: var(--mk-muted);
+      font-size: 0.875rem;
+      text-decoration: none;
+      transition:
+        color 0.2s ease,
+        border-color 0.2s ease;
+    }
+    .docs-toc a:hover,
+    .docs-toc a[aria-current='true'] {
+      border-left-color: var(--mk-accent);
+      color: var(--mk-text);
+    }
+  }
+</style>
+
+<style is:global>
+  .prose {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  .prose > * + * {
+    margin-top: var(--mk-space-4);
+  }
+  .prose h2 {
+    margin-top: var(--mk-space-12);
+    padding-top: var(--mk-space-2);
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+    scroll-margin-top: calc(var(--sl-header) + 16px);
+  }
+  .prose h3 {
+    margin-top: var(--mk-space-8);
+    font-size: 1.25rem;
+    letter-spacing: -0.015em;
+  }
+  .prose p,
+  .prose li {
+    max-width: 68ch;
+  }
+  .prose ul,
+  .prose ol {
+    display: grid;
+    gap: var(--mk-space-2);
+    padding-left: var(--mk-space-6);
+  }
+  .prose ul li::marker {
+    color: var(--sl-signal);
+  }
+  .prose :not(pre) > code {
+    padding: 0.12em 0.4em;
+    border-radius: 6px;
+    background: var(--mk-surface-4);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+  .prose pre code {
+    background: none;
+  }
+  .prose .mk-code-block :not(pre) > code {
+    padding: 0;
+  }
+  .prose table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .prose th,
+  .prose td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--sl-line);
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose th {
+    color: var(--mk-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  @media (min-width: 640px) {
+    .prose td:first-child {
+      white-space: nowrap;
+    }
+  }
+  .prose td {
+    min-width: 9rem;
+  }
+  .prose strong {
+    font-weight: 600;
+  }
+  .prose hr {
+    height: 1px;
+    border: 0;
+    background: var(--sl-line-strong);
+  }
+</style>

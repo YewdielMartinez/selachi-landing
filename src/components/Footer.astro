@@ -1,0 +1,48 @@
+---
+/**
+ * Pie con la receta `stretch-footer` de motion-kit: queda fijo debajo de la página y, al llegar al final,
+ * la marca se estira desde abajo. En pantallas bajas o estrechas es un pie normal (ver global.css).
+ */
+import { REPO_URL, RELEASES_URL, MOTION_KIT_URL, LANDING_REPO_URL } from '../lib/site';
+---
+
+<footer class="site-footer" data-mk="stretch-footer" data-stretch-footer>
+  <div class="container footer-inner">
+    <div class="footer-grid">
+      <div class="footer-col footer-about">
+        <p class="footer-lead">Terminal nativa para Windows, hecha para trabajar con agentes de IA.</p>
+        <p class="muted">Software libre bajo licencia MIT. Proyecto personal de portafolio hecho con Rust y GPUI.</p>
+      </div>
+      <nav class="footer-col" aria-labelledby="f-producto">
+        <h2 id="f-producto">Producto</h2>
+        <ul>
+          <li><a href="/#funciones">Funciones</a></li>
+          <li><a href="/#agentes">Delegación entre agentes</a></li>
+          <li><a href="/#rendimiento">Rendimiento</a></li>
+          <li><a href={RELEASES_URL}>Descargas</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-labelledby="f-docs">
+        <h2 id="f-docs">Documentación</h2>
+        <ul>
+          <li><a href="/docs/instalar/">Instalar</a></li>
+          <li><a href="/docs/primeros-pasos/">Primeros pasos</a></li>
+          <li><a href="/docs/agentes-y-delegacion/">Agentes y delegación</a></li>
+          <li><a href="/docs/atajos/">Atajos</a></li>
+          <li><a href="/docs/configuracion/">Configuración</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-labelledby="f-proyecto">
+        <h2 id="f-proyecto">Proyecto</h2>
+        <ul>
+          <li><a href={REPO_URL}>Código de Selachi</a></li>
+          <li><a href={LANDING_REPO_URL}>Código de esta web</a></li>
+          <li><a href={`${REPO_URL}/issues`}>Reportar un problema</a></li>
+          <li><a href={MOTION_KIT_URL}>motion-kit</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="footer-note">© 2026 YewdielMartinez · Web hecha con Astro y motion-kit.</p>
+  </div>
+  <p class="footer-word" data-mk-footer-title data-word="Selachi" aria-hidden="true"></p>
+</footer>

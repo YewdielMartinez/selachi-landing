@@ -1,0 +1,29 @@
+# Dependencias
+node_modules/
+
+# Salida de build y caché de Astro
+dist/
+.astro/
+
+# Capturas temporales de las pruebas (las finales van en screenshots/)
+screenshots/tmp/
+.tmp/
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Registros
+*.log
+npm-debug.log*
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Capturas de revisión (se regeneran con npm run shots)
+screenshots/

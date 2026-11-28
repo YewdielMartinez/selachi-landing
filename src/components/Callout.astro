@@ -1,0 +1,48 @@
+---
+import { MkIcon } from '@yewdiel21/motion-kit/react';
+interface Props {
+  title?: string;
+  tone?: 'info' | 'warn';
+}
+const { title, tone = 'info' } = Astro.props;
+---
+
+<aside class:list={['callout', `callout--${tone}`]}>
+  <span class="callout-icon" aria-hidden="true"><MkIcon name={tone === 'warn' ? 'alert' : 'info'} size={20} /></span>
+  <div>
+    {title && <p class="callout-title">{title}</p>}
+    <div class="callout-body"><slot /></div>
+  </div>
+</aside>
+
+<style>
+  .callout {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: var(--mk-space-3);
+    margin-block: var(--mk-space-6);
+    padding: var(--mk-space-4) var(--mk-space-5);
+    border-radius: var(--mk-radius-md);
+    background: var(--mk-surface-2);
+    box-shadow: inset 0 0 0 1px var(--sl-line);
+  }
+  .callout-icon {
+    padding-top: 2px;
+    color: var(--mk-accent);
+  }
+  .callout--warn .callout-icon {
+    color: var(--sl-warn);
+  }
+  .callout-title {
+    margin-bottom: var(--mk-space-1);
+    font-weight: 600;
+    font-size: 0.9688rem;
+  }
+  .callout-body {
+    color: var(--mk-muted);
+    font-size: 0.9688rem;
+  }
+  .callout-body :global(p + p) {
+    margin-top: var(--mk-space-2);
+  }
+</style>

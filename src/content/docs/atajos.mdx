@@ -1,0 +1,72 @@
+---
+title: Atajos
+description: "Todos los atajos de teclado de Selachi, sus valores por defecto y cómo cambiarlos."
+order: 4
+---
+
+Estos son los atajos que Selachi define por defecto. Todos se pueden cambiar en Ajustes → Teclado o en la sección `[keybindings]` de `config.toml`; solo se guardan las diferencias con el valor por defecto.
+
+## Ventana y pestañas
+
+| Atajo | Acción |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>K</kbd> | Paleta de comandos |
+| <kbd>Ctrl</kbd> <kbd>N</kbd> | Nueva pestaña (terminal o chat) |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>N</kbd> | Nueva terminal |
+| <kbd>Ctrl</kbd> <kbd>W</kbd> | Cerrar pestaña |
+| <kbd>Ctrl</kbd> <kbd>Tab</kbd> | Pestaña siguiente |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Tab</kbd> | Pestaña anterior |
+| <kbd>Ctrl</kbd> <kbd>1</kbd> … <kbd>9</kbd> | Ir a la pestaña 1 … 9 |
+| <kbd>F11</kbd> | Pantalla completa |
+| <kbd>Ctrl</kbd> <kbd>,</kbd> | Abrir Ajustes |
+
+## Paneles y layout
+
+| Atajo | Acción |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>L</kbd> | Panel de layout |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>T</kbd> | Cambiar tema |
+| <kbd>Ctrl</kbd> <kbd>B</kbd> | Plegar la barra lateral |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>A</kbd> | Siguiente agente que espera |
+
+## Foco
+
+| Atajo | Acción |
+|---|---|
+| <kbd>F6</kbd> | Siguiente zona (barra, terminal, panel) |
+| <kbd>Shift</kbd> <kbd>F6</kbd> | Zona anterior |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>E</kbd> | Foco en la barra lateral |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>`</kbd> | Foco en la terminal |
+
+## Terminal
+
+| Atajo | Acción |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>↑</kbd> | Bloque de comando anterior |
+| <kbd>Ctrl</kbd> <kbd>↓</kbd> | Bloque de comando siguiente |
+| <kbd>Tab</kbd> | Acepta la sugerencia gris o abre el menú de completado (PowerShell, modo `smart`) |
+| <kbd>Ctrl</kbd> <kbd>→</kbd> | Acepta la siguiente palabra de la sugerencia |
+
+Los bloques de comando necesitan la integración de shell (OSC 133); sin ella las teclas llegan al shell.
+
+## En el chat y el visor
+
+| Atajo | Acción |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>C</kbd> | Copia el texto seleccionado |
+| <kbd>Ctrl</kbd> <kbd>A</kbd> | Selecciona todo el mensaje |
+| Doble clic / triple clic | Selecciona una palabra / un párrafo |
+| <kbd>Esc</kbd> | Cierra cajones, menús y avisos |
+| <kbd>Delete</kbd> | En una fila enfocada de la barra lateral, cierra su pestaña |
+
+## Cambiar un atajo
+
+En `config.toml`, la clave es el identificador de la acción y el valor, el atajo:
+
+```toml
+[keybindings]
+"tab.new_terminal" = "ctrl+shift+t"
+"theme.toggle" = "ctrl+alt+t"
+```
+
+Identificadores como `tab.new`, `tab.close`, `layout.toggle`, `sidebar.toggle`, `palette.toggle` o `block.prev` aparecen en Ajustes → Teclado. Si dos acciones comparten atajo, solo una lo conserva y Ajustes lo señala. Los atajos sin modificador (una letra suelta) se rechazan para no robarle teclas a la terminal: usa <kbd>Ctrl</kbd>, <kbd>Alt</kbd>, <kbd>Win</kbd> o una tecla de función.

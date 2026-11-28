@@ -1,0 +1,94 @@
+---
+/**
+ * El tiburón del usuario (assets/logo/gemini-svg.svg): barras verticales en 4 grises.
+ * Se lee el SVG original y se re-emite rect por rect para poder animar cada barra
+ * (se levantan de izquierda a derecha) y reaccionar al cursor. No se dibuja nada nuevo.
+ */
+import raw from '../assets/logo/shark.svg?raw';
+
+interface Props {
+  /** "hero": entra barra a barra y reacciona al cursor. "mark": estático, para la cabecera. */
+  variant?: 'hero' | 'mark';
+  class?: string;
+  label?: string;
+}
+const { variant = 'mark', class: className = '', label } = Astro.props;
+
+const viewBox = raw.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 540 300';
+const bars = [...raw.matchAll(/<rect class="(\w)" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map((m) => ({
+  c: m[1],
+  x: +m[2],
+  y: +m[3],
+  w: +m[4],
+  h: +m[5],
+}));
+const minX = Math.min(...bars.map((b) => b.x));
+const pitch = 15;
+---
+
+<svg
+  class:list={['shark', `shark--${variant}`, className]}
+  viewBox={viewBox}
+  shape-rendering="crispEdges"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  {
+    bars.map((b) => (
+      <rect class={`c-${b.c}`} x={b.x} y={b.y} width={b.w} height={b.h} style={`--col:${Math.round((b.x - minX) / pitch)}`} />
+    ))
+  }
+</svg>
+
+<style is:global>
+  .shark {
+    --shark-w: #eceef2;
+    --shark-l: #b8bbc2;
+    --shark-m: #9fa2aa;
+    --shark-d: #7a7d85;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  html[data-mk-mode='light'] .shark {
+    --shark-w: #181b22;
+    --shark-l: #424854;
+    --shark-m: #5e6573;
+    --shark-d: #828998;
+  }
+  .shark .c-w { fill: var(--shark-w); }
+  .shark .c-l { fill: var(--shark-l); }
+  .shark .c-m { fill: var(--shark-m); }
+  .shark .c-d { fill: var(--shark-d); }
+
+  .shark rect {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .shark--hero rect {
+    animation: bar-up 0.8s var(--mk-ease-sheet) backwards;
+    animation-delay: calc(var(--col) * 26ms + 120ms);
+    transition: transform 0.45s var(--mk-ease-click), fill 0.3s ease;
+  }
+  /* Micro-interacción: las barras bajo el cursor se levantan (el logo es un ecualizador). */
+  @media (hover: hover) {
+    .shark--hero rect:hover {
+      transform: translateY(-10px);
+      fill: var(--sl-signal);
+      transition-duration: 0.12s;
+    }
+  }
+  @keyframes bar-up {
+    from {
+      transform: scaleY(0);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shark--hero rect {
+      animation: none;
+    }
+  }
+</style>

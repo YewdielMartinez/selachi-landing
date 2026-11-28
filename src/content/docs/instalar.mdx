@@ -1,0 +1,80 @@
+---
+title: Instalar
+description: "Cómo instalar Selachi en Windows con el instalador por usuario, instalarlo en silencio, desinstalarlo o compilarlo desde el código."
+order: 1
+---
+
+import Callout from '../../components/Callout.astro';
+
+Selachi es solo para **Windows**. No necesita permisos de administrador.
+
+## Con el instalador
+
+1. Descarga `Selachi-Setup-<versión>.exe` desde la página de [Releases en GitHub](https://github.com/YewdielMartinez/selachi/releases).
+2. Ábrelo y sigue el asistente. Se instala en `%LOCALAPPDATA%\Programs\Selachi`.
+3. Abre Selachi desde el menú Inicio.
+
+<Callout tone="warn" title="El instalador todavía no está firmado">
+  Windows SmartScreen puede mostrar «Windows protegió su PC» la primera vez. La firma de código está pendiente (no hay certificado todavía). Si quieres comprobar la descarga, la release incluye `SHA256SUMS.txt`.
+</Callout>
+
+### Qué instala
+
+| Archivo | Para qué |
+|---|---|
+| `selachi.exe` | La aplicación |
+| `selachi-agent.exe` | CLI de consola del harness de delegación (`run`, `list`, `status`…) |
+| `assets\onboarding\shark.gif` | El GIF de bienvenida |
+| Licencias | MIT de Selachi y las licencias de terceros |
+
+Las fuentes (DM Sans y Geist Mono) van incrustadas en `selachi.exe`. Las gramáticas de resaltado **no** vienen en la versión base: se descargan desde Ajustes → Plugins.
+
+### Opciones del asistente
+
+Todas están desmarcadas por defecto. El acceso del menú Inicio se crea siempre.
+
+- **Icono de escritorio.**
+- **Añadir la carpeta al PATH de usuario**, para poder ejecutar `selachi-agent` desde cualquier terminal.
+- **«Abrir en Selachi»** en el menú contextual del Explorador. En Windows 11 aparece en «Mostrar más opciones».
+
+## Instalación en silencio
+
+```powershell
+Selachi-Setup-x.y.z.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /TASKS="addtopath,contextmenu,desktopicon"
+```
+
+Para actualizar con la app abierta:
+
+```powershell
+Selachi-Setup-x.y.z.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS
+```
+
+## Desinstalar
+
+Desde «Aplicaciones instaladas» de Windows, o en silencio:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Selachi\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+```
+
+Por defecto **conserva tus datos** en `%APPDATA%\Selachi`. El desinstalador interactivo pregunta «¿Borrar también tus datos?» (por defecto, No). En silencio, añade `/DELETEDATA` para borrarlos.
+
+## Compilar desde el código
+
+Necesitas Windows y la cadena de herramientas de Rust.
+
+```powershell
+git clone https://github.com/YewdielMartinez/selachi.git
+cd Selachi
+cargo build --release   # genera target\release\selachi.exe
+```
+
+Para construir el instalador tú mismo hace falta Inno Setup 6.3 o superior:
+
+```powershell
+./packaging/installer/build.ps1
+```
+
+## Siguiente paso
+
+Continúa con [Primeros pasos](/docs/primeros-pasos/).

@@ -1,0 +1,114 @@
+/* Pasos del harness: control segmentado de motion-kit arriba, panel de detalle debajo. */
+.flow {
+  display: grid;
+  gap: var(--mk-space-6);
+  min-width: 0;
+}
+
+/* El control segmentado ya desplaza en horizontal cuando no cabe (overflow-x del kit). */
+.flow-list.mk-segmented {
+  max-width: 100%;
+  background: var(--mk-surface-3);
+}
+.flow-list.mk-segmented > [data-mk-tab] {
+  height: 44px;
+  padding: 0 18px;
+  gap: 10px;
+  font-family: var(--sl-font);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.flow-list.mk-segmented > [aria-selected='true'] {
+  color: var(--mk-text);
+}
+.flow-list.mk-segmented > [data-mk-indicator] {
+  background: var(--mk-surface-1);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), inset 0 0 0 1px var(--sl-line);
+}
+.flow-num {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sl-line-strong);
+  color: var(--mk-muted);
+  font-family: var(--sl-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+[aria-selected='true'] > .flow-num {
+  background: var(--sl-signal);
+  color: #000;
+}
+
+.flow-panel {
+  display: grid;
+  gap: var(--mk-space-6);
+  align-items: start;
+  min-height: 21rem; /* reserva el alto del paso más largo: cambiar de pestaña no mueve la página */
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: var(--mk-radius-lg);
+  background: var(--mk-surface-2);
+  box-shadow: inset 0 0 0 1px var(--sl-line);
+}
+.flow-panel:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 3px;
+}
+@media (min-width: 960px) {
+  .flow-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--mk-space-10);
+    min-height: 17rem;
+  }
+}
+
+.flow-copy {
+  display: grid;
+  gap: var(--mk-space-3);
+  min-width: 0;
+}
+.flow-who {
+  color: var(--mk-muted);
+  font-size: 0.875rem;
+}
+.flow-title {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.flow-body {
+  color: var(--mk-muted);
+}
+.flow-bullets {
+  display: grid;
+  gap: var(--mk-space-2);
+  margin: var(--mk-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mk-muted);
+  font-size: 0.9375rem;
+}
+.flow-bullets li {
+  position: relative;
+  padding-left: var(--mk-space-5);
+}
+.flow-bullets li::before {
+  content: '';
+  position: absolute;
+  top: 0.6em;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sl-signal);
+}
+.flow-code {
+  min-width: 0;
+}
+.flow-code .mk-code-block {
+  margin: 0;
+}

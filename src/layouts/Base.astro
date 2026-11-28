@@ -1,0 +1,120 @@
+---
+// Estilos de motion-kit por pieza: tokens, el tema OLED y solo los componentes que usa el sitio.
+import '@yewdiel21/motion-kit/css/tokens';
+import '@yewdiel21/motion-kit/css/themes/oled';
+import '@yewdiel21/motion-kit/css/controls';
+import '@yewdiel21/motion-kit/css/components/sticky-header';
+import '@yewdiel21/motion-kit/css/components/glass-switch';
+import '@yewdiel21/motion-kit/css/components/liquid-glass';
+import '@yewdiel21/motion-kit/css/components/dialog';
+import '@yewdiel21/motion-kit/css/components/drawer';
+import '@yewdiel21/motion-kit/css/components/code-block';
+import '@yewdiel21/motion-kit/css/components/scroll-area';
+import '@yewdiel21/motion-kit/css/components/glow-card';
+import '@yewdiel21/motion-kit/css/components/fade-content';
+import '@yewdiel21/motion-kit/css/components/stat-card';
+import '@yewdiel21/motion-kit/css/components/branch-nav';
+import '@yewdiel21/motion-kit/css/components/breadcrumb';
+import '@yewdiel21/motion-kit/css/recipes/stretch-footer';
+import '../styles/global.css';
+
+import { ClientRouter } from 'astro:transitions';
+import { themeHeadScript } from '@yewdiel21/motion-kit/theme';
+import { MK_HEAD_SCRIPT } from '@yewdiel21/motion-kit/auto';
+import dmSans from '@fontsource-variable/dm-sans/files/dm-sans-latin-opsz-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Ruta absoluta del sitio, p. ej. "/docs/instalar/" */
+  path?: string;
+  ogImage?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  /** JSON-LD adicional */
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description, path = Astro.url.pathname, ogImage = '/og.png', type = 'website', noindex = false, jsonLd } = Astro.props;
+const canonical = new URL(path, Astro.site).href;
+const og = new URL(ogImage, Astro.site).href;
+
+/*
+ * Tema: paleta `oled` de motion-kit (negro puro en oscuro, blanco puro en claro).
+ * themeHeadScript aplica la elección guardada antes del primer pintado. Si no hay elección, el modo
+ * "system" se resuelve aquí a claro/oscuro explícito (y sigue al sistema mientras el usuario no elija),
+ * para que los componentes del kit y el CSS del sitio lean siempre un modo concreto.
+ */
+const themeScript =
+  themeHeadScript({ storageKey: 'selachi-theme', default: 'oled', mode: 'system' }) +
+  `(function(){var r=document.documentElement;r.setAttribute('data-mk-theme','oled');var q=matchMedia('(prefers-color-scheme: dark)');var set=function(){if(r.getAttribute('data-mk-mode')==='system'||r.hasAttribute('data-sl-auto')){r.setAttribute('data-sl-auto','');r.setAttribute('data-mk-mode',q.matches?'dark':'light')}};set();q.addEventListener&&q.addEventListener('change',set)})();`;
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Selachi',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Windows',
+  description: 'Terminal nativa en Rust y GPUI para Windows, hecha para trabajar con agentes de IA.',
+  license: 'https://opensource.org/licenses/MIT',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  inLanguage: 'es',
+};
+---
+
+<!doctype html>
+<html lang="es" data-mk-theme="oled" data-mk-mode="system">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={dmSans} as="font" type="font/woff2" crossorigin />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Selachi" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Selachi: terminal para Windows hecha para agentes de IA" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+
+    <script is:inline set:html={themeScript} />
+    <script is:inline set:html={MK_HEAD_SCRIPT} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd ?? ld)} />
+    {/* Navegación del lado del cliente: la cabecera y el árbol de la documentación persisten entre páginas. */}
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <div class="page">
+      <Header path={path} />
+      <main id="contenido" tabindex="-1">
+        <slot />
+      </main>
+    </div>
+    <div class="footer-phantom" data-mk-phantom aria-hidden="true"></div>
+    <Footer />
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>

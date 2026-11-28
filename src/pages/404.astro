@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Página no encontrada · Selachi" description="La página que buscas no existe." path="/404/" noindex>
+  <section class="container nf">
+    
+    <h1 class="h-display">Aquí no hay nada.</h1>
+    <p class="lead">La página no existe o cambió de sitio.</p>
+    <p><a class="mk-button mk-button--primary mk-button--lg btn-action" href="/">Volver al inicio</a></p>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    display: grid;
+    gap: var(--mk-space-6);
+    justify-items: start;
+    padding-block: clamp(64px, 12vw, 160px);
+  }
+</style>

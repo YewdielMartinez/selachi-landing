@@ -1,0 +1,360 @@
+---
+import Base from '../layouts/Base.astro';
+import Shark from '../components/Shark.astro';
+import Shot from '../components/Shot.astro';
+import Feature from '../components/Feature.astro';
+import PerfChart from '../components/PerfChart.astro';
+import HarnessFlow from '../components/HarnessFlow.tsx';
+import { RELEASES_URL, REPO_URL } from '../lib/site';
+
+import chatDark from '../assets/shots/final-unified-chat-dark.png';
+import chatLight from '../assets/shots/final-unified-chat-light.png';
+import approvalDark from '../assets/shots/chat-approval-dark.png';
+import usageDark from '../assets/shots/usage-right-dark.png';
+import usageLight from '../assets/shots/usage-right-light.png';
+import gitDark from '../assets/shots/git-main-dark.png';
+import gitLight from '../assets/shots/git-main-light.png';
+import mapDark from '../assets/shots/w7-app-agentmap-dark.png';
+import procsDark from '../assets/shots/procs-right-dark.png';
+import procsLight from '../assets/shots/procs-right-light.png';
+import viewerDark from '../assets/shots/viewer-code-dark.png';
+import viewerLight from '../assets/shots/viewer-code-light.png';
+import layoutDark from '../assets/shots/layout-panel-dark.png';
+import layoutLight from '../assets/shots/layout-panel-light.png';
+import approvalsDark from '../assets/shots/w8-delegation-approvals-dark.png';
+import profilesDark from '../assets/shots/w7-profiles-editor-dark.png';
+
+const extras = [
+  { t: 'Paleta de comandos', d: 'Ctrl+K: acciones, pestañas, proyectos, historial, git y presets, a dos teclas.' },
+  { t: 'Bloques de comando', d: 'Con la integración de shell (OSC 133) cada comando es un bloque: plegar, copiar la salida o saltar entre ellos.' },
+  { t: 'Arreglar con agente', d: 'En un comando fallido, envía comando, salida, carpeta y rama a un agente.' },
+  { t: 'Cola de atención', d: 'Los agentes que esperan una respuesta o una aprobación, en cualquier pestaña, con un atajo para saltar a ellos.' },
+  { t: 'Redacción de secretos', d: 'Oculta claves y tokens al copiar o al enviar salidas a un agente.' },
+  { t: 'Worktrees y checkpoints', d: 'Un worktree por pestaña o hilo y un checkpoint antes de que el agente toque nada.' },
+];
+---
+
+<Base
+  title="Selachi: terminal para Windows hecha para agentes de IA"
+  description="Terminal nativa en Rust y GPUI para Windows: uso de tokens y coste, panel de git, chat con Claude Code, Codex, OpenCode, Gemini y Antigravity, y un harness para delegar entre agentes. Unos 86 MB de RAM en reposo."
+  path="/"
+>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title" class="h-display">La terminal para trabajar con agentes de IA.</h1>
+        <p class="lead">
+          Selachi es una terminal nativa y ligera para Windows. Muestra cuánto gastas en tokens, el estado de tu rama y de tu PR, deja
+          chatear con tus agentes y permite que uno delegue tareas en otro, con límites y con tu aprobación.
+        </p>
+        <div class="hero-cta">
+          {/* TODO(releases): el repo puede no ser público todavía; la URL vive en src/lib/site.ts */}
+          <a class="mk-button mk-button--primary mk-button--lg btn-action" href={RELEASES_URL}>Descargar para Windows</a>
+          <a class="mk-button mk-button--roll mk-button--lg" href="/docs/instalar/"><span class="mk-roll" data-text="Leer la documentación">Leer la documentación</span><span class="mk-roll__arrow" aria-hidden="true"><span data-icon="→">→</span></span></a>
+        </div>
+        <p class="hero-note">Gratis y de código abierto (MIT). Instalador por usuario, sin administrador. <a href={REPO_URL}>Código en GitHub</a>.</p>
+      </div>
+      <div class="hero-shark" aria-hidden="true">
+        <Shark variant="hero" />
+      </div>
+    </div>
+    <div class="container hero-shot">
+      <Shot
+        dark={chatDark}
+        light={chatLight}
+        alt="Selachi en modo chat: barra lateral con proyectos y pestañas, un hilo con Claude Code que explica un fallo del lexer y el compositor con el modelo y el permiso."
+        priority
+        sizes="(min-width: 1264px) 1200px, 100vw"
+        widths={[480, 768, 1100, 1500]}
+      />
+    </div>
+  </section>
+
+  <section class="section" id="funciones" aria-labelledby="funciones-title">
+    <div class="container">
+      <header class="section-head" data-reveal>
+        <h2 id="funciones-title" class="h-section">Lo que necesitas ver mientras un agente trabaja.</h2>
+        <p class="lead">Una terminal real, con ConPTY y PowerShell, más los paneles que normalmente tienes repartidos entre otras herramientas.</p>
+      </header>
+
+      <Feature title="Cuántos tokens y cuánto dinero, por sesión y por semana.">
+        <p>
+          Selachi lee los registros que Claude Code y Codex ya escriben en tu máquina (y la base de datos local de OpenCode y Antigravity), sin enviar nada a ningún servidor.
+        </p>
+        <ul>
+          <li><strong>Sesión, día y semana</strong>, y desglose por rama.</li>
+          <li><strong>Límites</strong> de 5 horas y semanales con su origen: «oficial» o «estimado».</li>
+          <li><strong>Pronóstico</strong>: a este ritmo, cuándo llegas al 100 %.</li>
+        </ul>
+        <Fragment slot="media">
+          <Shot dark={usageDark} light={usageLight} alt="Panel de uso: 20,6 M de tokens facturables esta semana por agente, límites de 5 horas y de 7 días, pronósticos y gasto por rama." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
+        </Fragment>
+      </Feature>
+
+      <Feature title="Tu rama, tus cambios y el estado del PR, sin salir de la terminal." flip>
+        <p>Un panel con el estado de git y las acciones habituales. Las operaciones sensibles muestran una vista previa y piden confirmación.</p>
+        <ul>
+          <li><strong>Stage, commit, pull y push</strong>, historial y checkpoints.</li>
+          <li><strong>PR y checks de CI</strong> de la rama actual, con <code>gh</code>. Si un check falla, puedes enviarlo al agente.</li>
+          <li><strong>Worktrees</strong>: crear, listar y abrir.</li>
+        </ul>
+        <Fragment slot="media">
+          <Shot dark={gitDark} light={gitLight} alt="Panel de git con la rama main, archivos en stage, cambios, historial, checkpoints y un diff en línea." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
+        </Fragment>
+      </Feature>
+
+      <Feature title="Habla con tus agentes en hilos, o usa su CLI en la terminal.">
+        <p>El mismo trabajo, dos vistas. El chat usa la sesión de cada CLI: Selachi no pide claves de API.</p>
+        <ul>
+          <li><strong>Claude Code, Codex, OpenCode, Gemini y Antigravity</strong>.</li>
+          <li>Herramientas agrupadas en una línea, aprobaciones en el propio hilo y coste por mensaje.</li>
+          <li><strong>Puente chat ↔ terminal</strong>: cada comando del agente se abre en la terminal.</li>
+        </ul>
+        <Fragment slot="media">
+          <Shot dark={approvalDark} alt="Hilo de chat con un plan de cuatro pasos, un comando de cargo y una petición de permiso para ejecutar Bash con los botones Permitir y Rechazar." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
+        </Fragment>
+      </Feature>
+
+      <Feature title="Quién dejó qué corriendo, y en qué puerto." flip>
+        <p>
+          Los agentes lanzan servidores que se quedan vivos. Cada terminal y cada hilo corre dentro de un Job Object de Windows, así que Selachi sabe a quién pertenece cada proceso.
+        </p>
+        <ul>
+          <li><strong>Huérfanos</strong> y «zombis de puerto» (el típico «puerto 5173 ya está en uso»).</li>
+          <li><strong>Detener</strong> un árbol, siempre con vista previa y confirmación.</li>
+          <li>No toca procesos que no estén en sus jobs sin que tú lo elijas.</li>
+        </ul>
+        <Fragment slot="media">
+          <Shot dark={procsDark} light={procsLight} alt="Panel de procesos agrupado por agente, con huérfanos, puertos en escucha, RAM y el botón Limpiar huérfanos." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
+        </Fragment>
+      </Feature>
+
+      <Feature title="Lee código y revisa diffs sin abrir un IDE.">
+        <p>Un visor de solo lectura: para editar, el botón «Abrir en editor».</p>
+        <ul>
+          <li><strong>Código, diff contra HEAD, Markdown, JSON/TOML</strong> e imágenes.</li>
+          <li><strong>Plugins de gramática</strong>: la versión base resalta JSON, TOML, CSS, HTML y Markdown; C#, Rust, TypeScript, Python, PowerShell… se instalan aparte.</li>
+          <li>Ctrl+clic en una ruta de la salida de la terminal la abre aquí.</li>
+        </ul>
+        <Fragment slot="media">
+          <Shot dark={viewerDark} light={viewerLight} alt="Visor de archivos con árbol de carpetas, resaltado de sintaxis de Rust y números de línea." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
+        </Fragment>
+      </Feature>
+
+      <Feature title="Cinco presets y ajustes finos, en vivo." flip>
+        <p>Del terminal mínimo al orquestador de varios paneles. Cambias de preset desde un panel desplegable (<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>L</kbd>) y se aplica al instante.</p>
+        <ul>
+          <li><strong>Terminal, Espacios, Orquestador, Chat y Zen</strong>, más los tuyos.</li>
+          <li>Responsive: se adapta desde media pantalla hasta 4K.</li>
+          <li><strong>Tab inteligente</strong> en PowerShell: acepta la sugerencia gris o abre el menú de completado.</li>
+        </ul>
+        <Fragment slot="media">
+          <Shot dark={layoutDark} light={layoutLight} alt="Panel de layout con las miniaturas de los presets Terminal, Espacios, Orquestador, Chat y Zen, y las opciones de pestañas y sidebar." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
+        </Fragment>
+      </Feature>
+
+      <div class="extras" data-reveal>
+        <h3 class="extras-title">Y además</h3>
+        <div class="extras-grid" data-glow-group>
+          {extras.map((e) => (
+            <div class="mk-glow-card extra">
+              <h4>{e.t}</h4>
+              <p>{e.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tonal" id="agentes" aria-labelledby="agentes-title">
+    <div class="container">
+      <header class="section-head" data-reveal>
+        <h2 id="agentes-title" class="h-section">Un agente que delega en otro, con las riendas en tu mano.</h2>
+        <p class="lead">
+          Desde Claude Code, Antigravity o cualquier cliente MCP puedes pedir una segunda opinión a Codex, una revisión a Gemini o trabajo
+          paralelo a OpenCode. Selachi lo lanza, lo aísla, lo mide y lo muestra. Recorre el flujo:
+        </p>
+      </header>
+      <HarnessFlow client:visible />
+
+      <div class="harness-shots" data-reveal>
+        <div class="harness-shot-main">
+          <Shot dark={mapDark} alt="Mapa de subagentes: árbol de delegaciones con el inspector en vivo, el comando en ejecución y las aprobaciones." sizes="(min-width: 960px) 62vw, 100vw" widths={[480, 768, 1100, 1500]} />
+          <p class="shot-cap"><b>Mapa de subagentes</b> con árbol, grafo y línea de tiempo; el inspector muestra el prompt exacto, los límites, la actividad en vivo y el coste.</p>
+        </div>
+        <div class="harness-shot-side">
+          <Shot dark={approvalsDark} alt="Ajustes de delegación: agentes permitidos, permiso máximo, aprobación de comandos, profundidad, tiempo máximo y presupuesto diario." sizes="(min-width: 960px) 30vw, 100vw" widths={[480, 768]} />
+          <p class="shot-cap"><b>Límites</b> que configuras en Ajustes.</p>
+        </div>
+        <div class="harness-shot-side">
+          <Shot dark={profilesDark} alt="Editor de perfiles de subagente con nombre, descripción, ámbito, agente, modelo, esfuerzo y permiso." sizes="(min-width: 960px) 30vw, 100vw" widths={[480, 768]} />
+          <p class="shot-cap"><b>Perfiles</b>: «Tests», «Revisor de seguridad»… con su agente y sus límites.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="rendimiento" aria-labelledby="rend-title">
+    <div class="container">
+      <header class="section-head" data-reveal>
+        <h2 id="rend-title" class="h-section">Ligera por diseño, y medida.</h2>
+        <p class="lead">
+          Es la razón de que Selachi exista: una terminal que puedes dejar abierta todo el día. Esto es lo que mide su propio harness
+          (<code>bench/compare.ps1</code>) en Windows, en release y sin tocar nada, en la misma máquina.
+        </p>
+      </header>
+      <PerfChart />
+      <p class="perf-notes">
+        Selachi usa algo más de CPU en reposo que Windows Terminal (0,6 % frente a 0,05 % de un núcleo): es un número honesto, no uno elegido. Memoria: «RAM privada» (Private Bytes), que no cuenta
+        DLL compartidas. Arranque: hasta la primera ventana visible. Son medidas de una sola máquina; la tuya dará otros números.
+      </p>
+    </div>
+  </section>
+
+  <section class="section cta" id="descargar" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta-inner" data-reveal>
+        <h2 id="cta-title" class="h-section">Pruébala en Windows.</h2>
+        <p class="lead">
+          Software libre bajo licencia MIT. El instalador es por usuario y no necesita administrador. Aún no está firmado: SmartScreen puede mostrar un aviso la primera vez.
+        </p>
+        <div class="hero-cta">
+          {/* TODO(releases): ver src/lib/site.ts */}
+          <a class="mk-button mk-button--primary mk-button--lg btn-action" href={RELEASES_URL}>Descargar desde GitHub</a>
+          <a class="mk-button mk-button--roll mk-button--lg" href="/docs/primeros-pasos/"><span class="mk-roll" data-text="Primeros pasos">Primeros pasos</span><span class="mk-roll__arrow" aria-hidden="true"><span data-icon="→">→</span></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(32px, 6vw, 88px);
+  }
+  .hero-grid {
+    display: grid;
+    gap: var(--mk-space-10);
+    align-items: center;
+  }
+  .hero-copy {
+    display: grid;
+    gap: var(--mk-space-6);
+    justify-items: start;
+  }
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mk-space-3);
+  }
+  .hero-note {
+    max-width: 52ch;
+    color: var(--mk-muted);
+    font-size: 0.9375rem;
+  }
+  .hero-shark {
+    width: min(100%, 440px);
+    justify-self: center;
+  }
+  .hero-shot {
+    margin-top: clamp(48px, 7vw, 96px);
+  }
+  @media (min-width: 960px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+  @media (max-width: 959px) {
+    .hero-shark {
+      order: -1;
+      width: min(56%, 220px);
+      justify-self: start;
+    }
+  }
+
+  .section--tonal {
+    background: var(--mk-surface-2);
+  }
+
+  .extras {
+    margin-top: clamp(80px, 10vw, 136px);
+    display: grid;
+    gap: var(--mk-space-6);
+  }
+  .extras-title {
+    font-size: 1.375rem;
+    letter-spacing: -0.015em;
+  }
+  .extras-grid {
+    display: grid;
+    gap: var(--mk-space-4);
+  }
+  @media (min-width: 700px) {
+    .extras-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1000px) {
+    .extras-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .extra {
+    padding: var(--mk-space-6);
+  }
+  .extra h4 {
+    margin: 0 0 var(--mk-space-2);
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+  }
+  .extra p {
+    color: var(--mk-muted);
+    font-size: 0.9688rem;
+  }
+
+  .harness-shots {
+    display: grid;
+    gap: var(--mk-space-8);
+    margin-top: clamp(48px, 6vw, 80px);
+  }
+  @media (min-width: 960px) {
+    .harness-shots {
+      grid-template-columns: 2fr 1fr;
+      gap: var(--mk-space-6) var(--mk-space-8);
+    }
+    .harness-shot-main {
+      grid-row: 1 / span 2;
+    }
+  }
+  .shot-cap {
+    margin-top: var(--mk-space-3);
+    color: var(--mk-muted);
+    font-size: 0.9375rem;
+  }
+  .shot-cap b {
+    color: var(--mk-text);
+    font-weight: 600;
+  }
+
+  .perf-notes {
+    max-width: 78ch;
+    margin-top: var(--mk-space-6);
+    color: var(--mk-muted);
+    font-size: 0.9375rem;
+  }
+
+  .cta {
+    padding-top: 0;
+  }
+  .cta-inner {
+    display: grid;
+    gap: var(--mk-space-6);
+    justify-items: start;
+    padding: clamp(32px, 6vw, 72px) clamp(24px, 5vw, 64px);
+    border-radius: var(--mk-radius-xl);
+    background: var(--mk-surface-2);
+    box-shadow: inset 0 0 0 1px var(--sl-line);
+  }
+</style>

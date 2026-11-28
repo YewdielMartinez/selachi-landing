@@ -1,0 +1,69 @@
+---
+/**
+ * Cabecera: `sticky-header` de motion-kit (se compacta al hacer scroll), enlaces como `.mk-button--text`,
+ * `glass-switch` con iconos de tema, botón de descarga `.mk-button` y, en móvil, `.mk-burger` que abre
+ * un `drawer` del kit. Todo se ve y funciona como HTML antes de que llegue el JS.
+ */
+import { MkIcon } from '@yewdiel21/motion-kit/react';
+import Shark from './Shark.astro';
+import { NAV, RELEASES_URL } from '../lib/site';
+interface Props {
+  path: string;
+}
+const { path } = Astro.props;
+const here = (href: string) => (href.startsWith('/docs') ? path.startsWith('/docs') : false);
+---
+
+<header class="site-header mk-sticky-header" data-sticky-header transition:persist="site-header">
+  <div class="site-header__bar" data-mk-sticky-surface>
+    <a class="brand" href="/" aria-label="Selachi, inicio">
+      <Shark variant="mark" class="brand-mark" />
+      <span>Selachi</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Principal">
+      {
+        NAV.map((l) => (
+          <a class="mk-button mk-button--text nav-link" href={l.href} aria-current={here(l.href) ? 'page' : undefined}>
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <label class="mk-glass-switch theme-switch" data-mk-size="sm" data-theme-switch>
+        <input type="checkbox" data-mk-glass-switch-input role="switch" aria-label="Tema oscuro" />
+        <span data-mk-glass-switch-track></span>
+      </label>
+      {/* TODO(releases): el repo de Selachi puede no ser público todavía; la URL vive en src/lib/site.ts */}
+      <a class="mk-button mk-button--primary mk-button--sm btn-action header-cta" href={RELEASES_URL}>Descargar</a>
+      <button type="button" class="mk-burger menu-toggle" data-mk-open="menu-movil" aria-expanded="false" aria-controls="menu-movil" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog class="mk-dialog mobile-menu" id="menu-movil" aria-label="Menú" transition:persist="menu-movil">
+  <div data-mk-part="header">
+    <p data-mk-part="title">Menú</p>
+    <button type="button" data-mk-part="close" aria-label="Cerrar menú"><MkIcon name="close" size={20} /></button>
+  </div>
+  <nav data-mk-part="body" aria-label="Menú móvil">
+    <ul>
+      {
+        NAV.map((l) => (
+          <li>
+            <a href={l.href} data-mk-close aria-current={here(l.href) ? 'page' : undefined}>
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div data-mk-part="footer">
+    <a class="mk-button mk-button--primary mk-button--lg btn-action" href={RELEASES_URL}>Descargar para Windows</a>
+  </div>
+</dialog>

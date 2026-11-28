@@ -1,0 +1,82 @@
+---
+interface Props {
+  id?: string;
+  title: string;
+  flip?: boolean;
+}
+const { id, title, flip = false } = Astro.props;
+---
+
+<article class:list={['feature', flip && 'feature--flip']} id={id} data-reveal>
+  <div class="feature-copy">
+    <h3 class="feature-title">{title}</h3>
+    <div class="feature-text"><slot /></div>
+  </div>
+  <div class="feature-media"><slot name="media" /></div>
+</article>
+
+<style>
+  .feature {
+    display: grid;
+    gap: var(--mk-space-8);
+    align-items: center;
+  }
+  .feature + .feature {
+    margin-top: clamp(72px, 10vw, 136px);
+  }
+  .feature-copy {
+    display: grid;
+    gap: var(--mk-space-4);
+    min-width: 0;
+  }
+  .feature-title {
+    font-size: clamp(1.625rem, 1.25rem + 1.4vw, 2.25rem);
+    line-height: 1.12;
+  }
+  .feature-text {
+    display: grid;
+    gap: var(--mk-space-3);
+    max-width: 52ch;
+    color: var(--mk-muted);
+  }
+  .feature-text :global(ul) {
+    display: grid;
+    gap: var(--mk-space-2);
+    margin: var(--mk-space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feature-text :global(li) {
+    position: relative;
+    padding-left: var(--mk-space-5);
+  }
+  .feature-text :global(li::before) {
+    content: '';
+    position: absolute;
+    top: 0.62em;
+    left: 2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sl-signal);
+  }
+  .feature-text :global(strong) {
+    color: var(--mk-text);
+    font-weight: 600;
+  }
+  .feature-media {
+    min-width: 0;
+  }
+  @media (min-width: 960px) {
+    .feature {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--mk-space-16);
+    }
+    .feature--flip {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+    .feature--flip .feature-copy {
+      order: 2;
+    }
+  }
+</style>

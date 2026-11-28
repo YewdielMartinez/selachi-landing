@@ -1,0 +1,133 @@
+---
+title: Agentes y delegación
+description: "Cómo un agente delega tareas en otro a través de Selachi con el servidor MCP o el CLI, con permisos, límites, aprobaciones y perfiles."
+order: 3
+---
+
+import Callout from '../../components/Callout.astro';
+
+El **harness** de Selachi permite que un agente (Claude Code, Antigravity o cualquier cliente MCP) delegue una subtarea en otro (Codex, Gemini, OpenCode, Claude o Antigravity) como si fuera una herramienta. Selachi lanza al otro agente, lo aísla, lo mide y te muestra lo que hace.
+
+Casos de uso: una **segunda opinión**, una **revisión cruzada** de tu cambio por otro modelo, **trabajo mecánico en paralelo** o un **modelo más barato** para tareas voluminosas.
+
+## Dos puertas de entrada
+
+Las dos usan el mismo motor.
+
+| Vía | Cómo se usa |
+|---|---|
+| **Servidor MCP** (`selachi-agent mcp`, por stdio) | Herramientas tipadas para Claude Code y cualquier cliente MCP |
+| **CLI** `selachi-agent` | Cualquier agente con shell ejecuta `selachi-agent run …` y lee el resultado |
+
+El servidor MCP solo habla por stdio: no abre puertos de red.
+
+### Registrar el servidor MCP
+
+Desde Selachi: Ajustes → Agentes → **Delegación** tiene los botones «Registrar en Claude Code» y «Registrar en Antigravity» (piden confirmación antes de ejecutar nada). A mano:
+
+```powershell
+# Claude Code (-s user = todos los proyectos)
+claude mcp add -s user selachi -- "$env:LOCALAPPDATA\Programs\Selachi\selachi-agent.exe" mcp
+
+# Antigravity
+agy mcp add selachi "$env:LOCALAPPDATA\Programs\Selachi\selachi-agent.exe" mcp
+```
+
+Comprueba con `claude mcp list`. El repositorio incluye además un **skill** de Claude Code (`packaging/skills/selachi-delegation`) que le enseña al agente cuándo conviene delegar y cuándo no.
+
+### Herramientas MCP
+
+| Herramienta | Qué hace |
+|---|---|
+| `list_agents` | Agentes instalados, con límites y los límites que aplican a quien llama |
+| `list_profiles` | Perfiles de subagente disponibles |
+| `run_agent` | Delega una tarea (bloqueante o con `async: true`), con `agent` o `profile` |
+| `agent_status`, `agent_result`, `cancel_agent` | Seguir, recoger o parar una ejecución |
+| `get_diff` | Lo que cambió una ejecución (redactado) |
+| `apply_changes` | Devuelve el **plan** de aplicación; nunca aplica sin el usuario |
+
+## Desde el CLI
+
+```powershell
+selachi-agent list
+selachi-agent run codex --permission accept-edits --worktree "revisa los tests de auth"
+selachi-agent status <run_id>
+selachi-agent result <run_id>
+selachi-agent diff <run_id> --stat
+selachi-agent apply <run_id> --dry-run
+```
+
+Opciones de `run` más usadas:
+
+| Opción | Efecto |
+|---|---|
+| `--profile <nombre>` | Usa un perfil (agente, modelo, instrucciones y límites) |
+| `--permission` | `read-only` (por defecto), `ask` o `accept-edits` |
+| `--worktree` | Ejecuta en un worktree y una rama nuevos; los cambios se aplican después con `apply` |
+| `--timeout` | `90`, `90s`, `15m`, `1h` (por defecto 15 min) |
+| `--budget-tokens <n>` | Detiene al agente tras *n* tokens facturables |
+| `--approvals` | `ask`, `allowlist` o `auto` |
+| `--json` | Resultado legible por máquinas |
+
+Códigos de salida: `0` correcto, `1` falló, `2` uso incorrecto, `3` rechazado por una regla, `4` tiempo agotado, `5` cancelado, `6` presupuesto de tokens superado.
+
+## Seguridad y límites
+
+- **El permiso del padre es el techo.** Una delegación nunca tiene más permisos que quien la pide. Por defecto es de solo lectura y `accept_edits` solo tiene sentido en un worktree propio. El modo **Full no se puede delegar**.
+- **Profundidad.** Por defecto el hijo no puede volver a delegar (`max_depth = 1`; el máximo absoluto es 2).
+- **Concurrencia, tiempo y presupuesto.** Por defecto, 3 ejecuciones a la vez, 15 minutos por ejecución y un presupuesto diario de 2 000 000 de tokens. Si el uso semanal de un agente supera el umbral (90 % por defecto), `run_agent` lo rechaza con un motivo.
+- **Secretos.** El prompt y el resultado pasan por una redacción antes de mostrarse o guardarse. No pongas secretos en los prompts: es una red de seguridad, no una licencia.
+- **Aislamiento.** El agente se lanza en un Job Object y, si lo pides, en un worktree de git propio con un checkpoint previo.
+
+<Callout title="Nada entra en tu proyecto sin tu confirmación">
+  `apply_changes` solo devuelve un plan. Aplicar los cambios lo haces tú, con vista previa, desde el Mapa de subagentes o con `selachi-agent apply`. Un plan de riesgo alto o que no se aplica limpio queda bloqueado.
+</Callout>
+
+## Aprobaciones
+
+Lo que el subagente quiere ejecutar llega a la **cola de atención** de Selachi; quien delega no puede aprobarlo por sí mismo. El modo se elige con `approvals` en la configuración:
+
+- `ask` (por defecto): todo va a la cola.
+- `allowlist`: se aprueba solo lo que coincida con `allowed_commands` del perfil.
+- `auto`: no se pregunta.
+
+Un perfil o una ejecución solo pueden **bajar** el modo, nunca subirlo. Una lista fija de comandos peligrosos se deniega siempre, sea cual sea el modo: `git push`, `git commit`, `git reset --hard`, `rm -rf` fuera del proyecto y los archivos de credenciales. Si no contestas a una aprobación en 120 segundos (configurable), se deniega.
+
+En el hilo del subagente, «Permitir siempre en este perfil» añade el patrón del comando a `allowed_commands` de ese perfil.
+
+## Perfiles de subagente
+
+Un perfil es una especialización con nombre («Revisor de seguridad», «Tests», «Docs», «Investigador»). Se guardan como TOML en:
+
+- `%APPDATA%\Selachi\agents\*.toml` (globales), y
+- `.selachi\agents\*.toml` dentro del proyecto (versionables).
+
+Un perfil puede definir agente, modelo, esfuerzo, permiso, worktree, timeout, presupuesto, instrucciones, herramientas permitidas o denegadas, archivos de contexto y formato de salida. **Nunca supera los límites de Delegación**: se aplica el mínimo de los dos.
+
+```powershell
+selachi-agent profiles init                 # escribe perfiles de ejemplo
+selachi-agent profiles list
+selachi-agent profiles dry-run "Tests" "añade pruebas a auth"   # muestra el prompt final y los límites, sin ejecutar nada
+selachi-agent profiles import-claude        # convierte subagentes de Claude Code en perfiles
+```
+
+También hay un editor de perfiles en Ajustes → Agentes → Perfiles, con vista previa del prompt final.
+
+## El Mapa de subagentes
+
+Una vista con el árbol, el grafo o la línea de tiempo de la sesión: el orquestador, sus delegaciones y, si la profundidad lo permite, los hijos. Cada nodo muestra el agente, el modelo, el estado, la duración, los tokens, el coste, el worktree y los archivos tocados.
+
+El **inspector** muestra el prompt exacto que envió el orquestador (redactado), los límites aplicados, la actividad en vivo (mensajes, comandos, ediciones y aprobaciones) y las acciones: cancelar, reintentar con otro agente, abrir el worktree, aplicar los cambios con vista previa y «Duplicar como perfil».
+
+Si un agente lanza a otro **fuera** del harness (por ejemplo con `agy … &` en un shell), el mapa lo detecta por el árbol de procesos y lo marca como «Fuera de Selachi», sin prompt, límites ni diff. Para verlos, lanza con `run_agent`.
+
+Con la vista oculta no consume nada: no hay vigilantes ni lecturas hasta que se muestra.
+
+## Agentes que se pueden controlar
+
+| Agente | Cómo lo controla Selachi |
+|---|---|
+| Claude Code | `claude -p` con `stream-json` (uso exacto por turno) |
+| Codex | `codex app-server` (JSON-RPC) |
+| OpenCode, Gemini | ACP (Agent Client Protocol) |
+| Antigravity | `agy acp`; además es cliente MCP y puede consumir `selachi-agent mcp` |
