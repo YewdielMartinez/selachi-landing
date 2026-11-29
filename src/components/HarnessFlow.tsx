@@ -170,7 +170,6 @@ export default function HarnessFlow() {
     return () => block.destroy();
   }, [step.id, codeLang, lang, ui.copyLabel, ui.copiedLabel, ui.errorLabel]);
 
-  const stepCounter = `${String(index + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`;
 
   return (
     <div className="flow">
@@ -221,7 +220,6 @@ export default function HarnessFlow() {
       <div ref={panelRef} id="flow-panel" role="tabpanel" aria-labelledby={`flow-tab-${step.id}`} className="flow-panel" tabIndex={0}>
         <div className="flow-controls">
           <div className="flow-controls-info">
-            <span className="flow-counter">{stepCounter}</span>
             <span className="flow-meta">{step.meta}</span>
           </div>
           <div className="flow-controls-actions">

@@ -93,7 +93,6 @@ const jsonLd = {
           </ol>
         </nav>
         <div class="docs-eyebrow" aria-hidden="true">
-          <span>DOCS // {String(entry.data.order).padStart(2, '0')}</span>
           <span class="docs-head-rule" data-docs-rule />
         </div>
         <h1 class="docs-title">{entry.data.title}</h1>
@@ -231,7 +230,7 @@ const jsonLd = {
     display: flex;
     align-items: center;
     gap: var(--mk-space-3);
-    font-family: var(--sl-mono);
+    font-family: var(--sl-font);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -252,7 +251,7 @@ const jsonLd = {
     background: var(--mk-surface-2);
     box-shadow: inset 0 0 0 1px var(--sl-line-strong);
     color: var(--mk-muted);
-    font-family: var(--sl-mono);
+    font-family: var(--sl-font);
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.2;

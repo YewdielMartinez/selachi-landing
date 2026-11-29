@@ -480,7 +480,7 @@ function mountPage(): Array<() => void> {
     const run = () => {
       if (pageAlive) fn();
     };
-    if ('requestIdleCallback' in window) {
+    if (typeof window.requestIdleCallback === 'function') {
       const id = requestIdleCallback(run, { timeout: 1200 });
       cleanups.push(() => cancelIdleCallback(id));
     } else {
@@ -565,6 +565,28 @@ function mountPage(): Array<() => void> {
     });
   }
 
+  // Titular del hero con peso variable bajo el cursor (DM Sans es variable en `wght`). Se monta cuando
+  // termina la entrada por líneas: las dos recetas parten el texto y no pueden convivir.
+  let heroWeight: WeightHoverInstance | null = null;
+  const mountHeroWeight = () => {
+    heroWeight?.destroy();
+    heroWeight = null;
+    if (!heroTitle || !fineHover() || reduced()) return;
+    heroMask?.destroy();
+    heroMask = null;
+    heroWeight = createWeightHover(heroTitle, { axis: 'wght', rest: 600, near: 840, radius: 220, lerp: 0.12 });
+  };
+  if (heroTitle && fineHover() && !reduced()) {
+    const t = window.setTimeout(() => {
+      if (pageAlive) mountHeroWeight();
+    }, 1500);
+    cleanups.push(() => {
+      window.clearTimeout(t);
+      heroWeight?.destroy();
+      heroWeight = null;
+    });
+  }
+
   const heroStagger = $$<HTMLElement>('[data-hero-stagger]');
   const heroStage = document.querySelector<HTMLElement>('.hero-stage');
 
@@ -582,15 +604,19 @@ function mountPage(): Array<() => void> {
   // Hero: luz de acento suave que sigue al cursor.
   const heroEl = document.querySelector<HTMLElement>('[data-hero]');
   if (heroEl && fineHover() && !reduced()) {
-    const glowX = gsap.quickTo(heroEl, '--hx', { duration: 0.8, ease: 'power3.out' });
-    const glowY = gsap.quickTo(heroEl, '--hy', { duration: 0.8, ease: 'power3.out' });
-    gsap.set(heroEl, { '--hx': '70%', '--hy': '30%' });
+    const glow = { x: 70, y: 30 };
+    const applyGlow = () => {
+      heroEl.style.setProperty('--hx', `${glow.x.toFixed(2)}%`);
+      heroEl.style.setProperty('--hy', `${glow.y.toFixed(2)}%`);
+    };
+    const glowX = gsap.quickTo(glow, 'x', { duration: 0.8, ease: 'power3.out', onUpdate: applyGlow });
+    const glowY = gsap.quickTo(glow, 'y', { duration: 0.8, ease: 'power3.out', onUpdate: applyGlow });
     const onHeroMove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
       const r = heroEl.getBoundingClientRect();
       heroEl.style.setProperty('--ho', '1');
-      glowX(`${(((e.clientX - r.left) / r.width) * 100).toFixed(2)}%`);
-      glowY(`${(((e.clientY - r.top) / r.height) * 100).toFixed(2)}%`);
+      glowX(((e.clientX - r.left) / r.width) * 100);
+      glowY(((e.clientY - r.top) / r.height) * 100);
     };
     const onHeroLeave = () => heroEl.style.setProperty('--ho', '0');
     heroEl.addEventListener('pointermove', onHeroMove);
@@ -598,41 +624,8 @@ function mountPage(): Array<() => void> {
     cleanups.push(() => {
       heroEl.removeEventListener('pointermove', onHeroMove);
       heroEl.removeEventListener('pointerleave', onHeroLeave);
-      gsap.killTweensOf(heroEl);
+      gsap.killTweensOf(glow);
       ['--hx', '--hy', '--ho'].forEach((v) => heroEl.style.removeProperty(v));
-    });
-  }
-
-  // Foco bajo el cursor sobre la retícula de puntos de las secciones «océano».
-  if (fineHover() && !reduced()) {
-    $$<HTMLElement>('.section--ocean').forEach((sec) => {
-      let raf = 0;
-      let px = 0;
-      let py = 0;
-      const apply = () => {
-        raf = 0;
-        sec.style.setProperty('--spot-x', `${px}px`);
-        sec.style.setProperty('--spot-y', `${py}px`);
-      };
-      const onMove = (e: PointerEvent) => {
-        if (e.pointerType === 'touch') return;
-        const r = sec.getBoundingClientRect();
-        px = Math.round(e.clientX - r.left);
-        py = Math.round(e.clientY - r.top);
-        sec.style.setProperty('--spot-o', '1');
-        if (!raf) raf = requestAnimationFrame(apply);
-      };
-      const onLeave = () => sec.style.setProperty('--spot-o', '0');
-      sec.addEventListener('pointermove', onMove);
-      sec.addEventListener('pointerleave', onLeave);
-      cleanups.push(() => {
-        cancelAnimationFrame(raf);
-        sec.removeEventListener('pointermove', onMove);
-        sec.removeEventListener('pointerleave', onLeave);
-        sec.style.removeProperty('--spot-x');
-        sec.style.removeProperty('--spot-y');
-        sec.style.removeProperty('--spot-o');
-      });
     });
   }
 
@@ -1265,7 +1258,7 @@ function mountPage(): Array<() => void> {
 
     // Tirón magnético sutil en los botones primarios (solo puntero fino + sin reduced-motion).
     if (!reduced() && fineHover()) {
-      $$<HTMLElement>('.btn-action').forEach((btn) => {
+      $$<HTMLElement>('.btn-action, .mk-button--roll, .footer-top').forEach((btn) => {
         const xTo = gsap.quickTo(btn, 'x', { duration: 0.35, ease: 'power3.out' });
         const yTo = gsap.quickTo(btn, 'y', { duration: 0.35, ease: 'power3.out' });
         const onMove = (e: PointerEvent) => {
@@ -1301,6 +1294,9 @@ function mountPage(): Array<() => void> {
   // Suscripción a cambios de idioma: re-aplica traducciones, recetas de texto, cifras y stat-cards.
   cleanups.push(
     onLangChange((lang) => {
+      const hadHeroWeight = Boolean(heroWeight);
+      heroWeight?.destroy();
+      heroWeight = null;
       if (heroMask) {
         heroMask.destroy();
         heroMask = null;
@@ -1309,6 +1305,7 @@ function mountPage(): Array<() => void> {
       if (heroTitle && !reduced()) {
         blurIn(heroTitle, { from: 'soft', duration: 0.35 });
       }
+      if (hadHeroWeight) mountHeroWeight();
       if (slotCap) {
         const nextCap = UI_TEXT[lang][`showcase.cap.${currentCapId}`];
         if (nextCap) slotCap.set(nextCap);

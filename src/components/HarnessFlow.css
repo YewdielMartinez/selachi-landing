@@ -34,7 +34,7 @@
   border-radius: 50%;
   background: var(--sl-line-strong);
   color: var(--mk-muted);
-  font-family: var(--sl-mono);
+  font-family: var(--sl-font);
   font-size: 0.6875rem;
   font-weight: 500;
   transition: background-color 0.25s ease, color 0.25s ease;
@@ -183,7 +183,7 @@
 }
 
 .flow-counter {
-  font-family: var(--sl-mono);
+  font-family: var(--sl-font);
   font-size: 0.75rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -200,7 +200,7 @@
   background: var(--mk-surface-3);
   box-shadow: inset 0 0 0 1px var(--sl-line);
   color: var(--mk-text);
-  font-family: var(--sl-mono);
+  font-family: var(--sl-font);
   font-size: 0.75rem;
   line-height: 1;
   white-space: nowrap;

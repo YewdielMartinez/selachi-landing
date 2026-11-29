@@ -12,7 +12,6 @@ interface Props {
 }
 const { id, num, title, titleKey, flip = false, short, shortKey, total = 6 } = Astro.props;
 const n = num ? Number.parseInt(num, 10) : 0;
-const pad = (v: number) => String(v).padStart(2, '0');
 ---
 
 <article class:list={['feature', flip && 'feature--flip']} id={id} data-feature style={n ? `--row:${n}` : undefined}>
@@ -20,21 +19,17 @@ const pad = (v: number) => String(v).padStart(2, '0');
     {
       num && (
         <div class="feature-meta" aria-hidden="true">
-          <span class="feature-num">{num}</span>
           <span class="feature-rule" />
         </div>
       )
     }
-    <h3 class="feature-title" data-i18n={titleKey}>{title}</h3>
+    <h3 class="feature-title" data-i18n={titleKey} data-weight-key={titleKey}>{title}</h3>
     <div class="feature-text"><slot /></div>
   </div>
   <div class="feature-media">
     {
       n > 0 && (
         <div class="feature-hud" aria-hidden="true">
-          <span class="feature-hud-count">
-            <b>{pad(n)}</b>/{pad(total)}
-          </span>
           <span class="feature-hud-segs">
             {Array.from({ length: total }, (_, i) => (
               <i class:list={[i < n && 'is-lit', i === n - 1 && 'is-now']} />
@@ -66,13 +61,6 @@ const pad = (v: number) => String(v).padStart(2, '0');
     display: flex;
     align-items: center;
     gap: var(--mk-space-3);
-  }
-  .feature-num {
-    font-family: var(--sl-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--mk-accent);
   }
   .feature-rule {
     flex: 1;
@@ -182,13 +170,7 @@ const pad = (v: number) => String(v).padStart(2, '0');
       align-items: center;
       gap: var(--mk-space-4);
       color: var(--mk-muted);
-      font-family: var(--sl-mono);
-      font-size: 0.75rem;
-      letter-spacing: 0.04em;
-    }
-    .feature-hud-count b {
-      color: var(--mk-text);
-      font-weight: 600;
+      font-size: 0.8125rem;
     }
     .feature-hud-segs {
       display: flex;
@@ -215,7 +197,6 @@ const pad = (v: number) => String(v).padStart(2, '0');
       background: var(--sl-action);
       color: #fff;
       font-weight: 600;
-      letter-spacing: 0.02em;
     }
   }
 

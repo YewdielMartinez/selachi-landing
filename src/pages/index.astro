@@ -78,10 +78,6 @@ const showcaseTabs = [
 >
   <section class="hero" aria-labelledby="hero-title" data-hero>
     <div class="hero-glow" aria-hidden="true"></div>
-    <div class="container hero-kicker">
-      <span data-i18n="hero.kickerL">Terminal nativa para Windows</span>
-      <span data-i18n="hero.kickerR">Libre y de código abierto</span>
-    </div>
     <div class="container hero-grid">
       <div class="hero-copy">
         <h1 id="hero-title" class="h-display" data-hero-title data-i18n="hero.title">La terminal para trabajar con agentes de IA.</h1>
@@ -169,7 +165,6 @@ const showcaseTabs = [
   <section class="section section--ocean" id="funciones" aria-labelledby="funciones-title">
     <div class="container">
       <header class="section-head">
-        <p class="eyebrow" aria-hidden="true"><span class="eyebrow-slash">//</span> <span data-i18n="eyebrow.funciones">Funciones</span><span class="eyebrow-count">01 / 04</span></p>
         <h2 id="funciones-title" class="h-section" data-words-key="funciones.title">Lo que necesitas ver mientras un agente trabaja.</h2>
         <p class="lead" role="group" data-fill-key="funciones.lead">Una terminal real, con ConPTY y PowerShell, más los paneles que normalmente tienes repartidos entre otras herramientas.</p>
       </header>
@@ -290,7 +285,6 @@ const showcaseTabs = [
   <section class="section" id="agentes" aria-labelledby="agentes-title">
     <div class="container">
       <header class="section-head">
-        <p class="eyebrow" aria-hidden="true"><span class="eyebrow-slash">//</span> <span data-i18n="eyebrow.agentes">Agentes y delegación</span><span class="eyebrow-count">02 / 04</span></p>
         <h2 id="agentes-title" class="h-section" data-words-key="agentes.title">Un agente que delega en otro, con las riendas en tu mano.</h2>
         <p class="lead" role="group" data-fill-key="agentes.lead">
           Desde Claude Code, Antigravity o cualquier cliente MCP puedes pedir una segunda opinión a Codex, una revisión a Gemini o trabajo
@@ -321,7 +315,6 @@ const showcaseTabs = [
   <section class="section section--ocean" id="rendimiento" aria-labelledby="rend-title">
     <div class="container">
       <header class="section-head">
-        <p class="eyebrow" aria-hidden="true"><span class="eyebrow-slash">//</span> <span data-i18n="eyebrow.rendimiento">Rendimiento</span><span class="eyebrow-count">03 / 04</span></p>
         <h2 id="rend-title" class="h-section" data-words-key="rendimiento.title">Ligera por diseño, y medida.</h2>
         <p class="lead" data-i18n-html="rendimiento.lead">
           Es la razón de que Selachi exista: una terminal que puedes dejar abierta todo el día. Esto es lo que mide su propio harness
@@ -351,7 +344,6 @@ const showcaseTabs = [
           </svg>
         </div>
         <div class="cta-copy">
-          <p class="eyebrow" aria-hidden="true"><span class="eyebrow-slash">//</span> <span data-i18n="eyebrow.descargar">Descargar</span><span class="eyebrow-count">04 / 04</span></p>
           <h2 id="cta-title" class="h-section" data-words-key="cta.title">Pruébala en Windows.</h2>
           <p class="lead" data-i18n="cta.lead">
             Software libre bajo licencia MIT. El instalador es por usuario y no necesita administrador. Aún no está firmado: SmartScreen puede mostrar un aviso la primera vez.
@@ -412,17 +404,6 @@ const showcaseTabs = [
       transparent 70%
     );
   }
-  .hero-kicker {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--mk-space-2) var(--mk-space-6);
-    color: var(--mk-muted);
-    font-family: var(--sl-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
   .hero-foot {
     display: flex;
     justify-content: flex-end;
@@ -433,7 +414,7 @@ const showcaseTabs = [
     gap: 8px;
     min-height: 44px;
     color: var(--mk-muted);
-    font-family: var(--sl-mono);
+    font-family: var(--sl-font);
     font-size: 0.8125rem;
     text-decoration: none;
     transition: color 0.2s var(--sl-ease-out);
@@ -453,11 +434,6 @@ const showcaseTabs = [
     /* Primera pantalla completa, como un póster: antetítulo arriba, mensaje al centro, «desliza» abajo. */
     .hero-grid {
       min-height: calc(100svh - 230px);
-    }
-  }
-  @media (max-width: 640px) {
-    .hero-kicker span + span {
-      display: none;
     }
   }
   .hero-grid {
@@ -585,7 +561,7 @@ const showcaseTabs = [
   .stack-label {
     flex: none;
     color: var(--mk-muted);
-    font-family: var(--sl-mono);
+    font-family: var(--sl-font);
     font-size: 0.75rem;
     letter-spacing: 0.04em;
     white-space: nowrap;
@@ -697,7 +673,7 @@ const showcaseTabs = [
     background: var(--mk-surface-3);
     box-shadow: inset 0 0 0 1px var(--sl-line);
     color: var(--mk-muted);
-    font-family: var(--sl-mono);
+    font-family: var(--sl-font);
     font-size: 0.72rem;
     font-weight: 500;
     letter-spacing: 0.02em;
@@ -714,7 +690,7 @@ const showcaseTabs = [
     background: color-mix(in srgb, var(--sl-signal) 14%, var(--mk-surface-3));
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl-signal) 38%, transparent);
     color: var(--mk-accent);
-    font-family: var(--sl-mono);
+    font-family: var(--sl-font);
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.02em;
@@ -872,7 +848,7 @@ const showcaseTabs = [
     background: var(--mk-surface-3);
     box-shadow: inset 0 0 0 1px var(--sl-line-strong);
     color: var(--mk-text);
-    font-family: var(--sl-mono);
+    font-family: var(--sl-font);
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.2;
