@@ -1,0 +1,47 @@
+---
+/**
+ * Preludio ASCII / Code-Art interactivo sobre la silueta exacta de `shark.svg`.
+ * Inspirado en el arte tipográfico con código en vivo de `sbwebdesign.ch`,
+ * adaptado a Rust / GPUI / ConPTY / MCP stdio de Selachi y su paleta eléctrica (#005EEB -> #00AAFF).
+ */
+import raw from '../assets/logo/shark.svg?raw';
+
+const rects = [...raw.matchAll(/<rect class="(\w)" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map((m) => ({
+  x: +m[2],
+  y: +m[3],
+  w: +m[4],
+  h: +m[5],
+  t: m[1],
+}));
+---
+
+<section class="ascii-prelude" data-ascii-shark-section aria-label="Código vivo de Selachi">
+  <div class="container ascii-inner">
+    <div class="ascii-stage">
+      <canvas class="ascii-canvas" data-ascii-shark data-shark-rects={JSON.stringify(rects)} aria-hidden="true"></canvas>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ascii-prelude {
+    padding-top: clamp(24px, 3.5vw, 48px);
+    padding-bottom: clamp(48px, 6vw, 88px);
+  }
+  .ascii-inner {
+    display: grid;
+    gap: var(--mk-space-5);
+  }
+  .ascii-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(240px, 34vw, 390px);
+    overflow: hidden;
+  }
+  .ascii-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+  }
+</style>

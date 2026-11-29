@@ -1,18 +1,51 @@
 ---
 interface Props {
   id?: string;
+  num?: string;
   title: string;
+  titleKey?: string;
   flip?: boolean;
+  /** Nombre corto para el indicador del relato con scroll (escritorio). */
+  short?: string;
+  shortKey?: string;
+  total?: number;
 }
-const { id, title, flip = false } = Astro.props;
+const { id, num, title, titleKey, flip = false, short, shortKey, total = 6 } = Astro.props;
+const n = num ? Number.parseInt(num, 10) : 0;
+const pad = (v: number) => String(v).padStart(2, '0');
 ---
 
-<article class:list={['feature', flip && 'feature--flip']} id={id} data-reveal>
+<article class:list={['feature', flip && 'feature--flip']} id={id} data-feature style={n ? `--row:${n}` : undefined}>
   <div class="feature-copy">
-    <h3 class="feature-title">{title}</h3>
+    {
+      num && (
+        <div class="feature-meta" aria-hidden="true">
+          <span class="feature-num">{num}</span>
+          <span class="feature-rule" />
+        </div>
+      )
+    }
+    <h3 class="feature-title" data-i18n={titleKey}>{title}</h3>
     <div class="feature-text"><slot /></div>
   </div>
-  <div class="feature-media"><slot name="media" /></div>
+  <div class="feature-media">
+    {
+      n > 0 && (
+        <div class="feature-hud" aria-hidden="true">
+          <span class="feature-hud-count">
+            <b>{pad(n)}</b>/{pad(total)}
+          </span>
+          <span class="feature-hud-segs">
+            {Array.from({ length: total }, (_, i) => (
+              <i class:list={[i < n && 'is-lit', i === n - 1 && 'is-now']} />
+            ))}
+          </span>
+          {short && <span class="feature-hud-pill" data-i18n={shortKey}>{short}</span>}
+        </div>
+      )
+    }
+    <slot name="media" />
+  </div>
 </article>
 
 <style>
@@ -28,6 +61,25 @@ const { id, title, flip = false } = Astro.props;
     display: grid;
     gap: var(--mk-space-4);
     min-width: 0;
+  }
+  .feature-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--mk-space-3);
+  }
+  .feature-num {
+    font-family: var(--sl-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--mk-accent);
+  }
+  .feature-rule {
+    flex: 1;
+    max-width: 140px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--sl-signal), var(--sl-line));
+    transform-origin: left center;
   }
   .feature-title {
     font-size: clamp(1.625rem, 1.25rem + 1.4vw, 2.25rem);
@@ -67,6 +119,106 @@ const { id, title, flip = false } = Astro.props;
   .feature-media {
     min-width: 0;
   }
+  .feature-hud {
+    display: none;
+  }
+
+  /*
+   * Relato con scroll (escritorio): los textos pasan por la izquierda y las capturas se quedan
+   * fijas a la derecha, cruzándose al cambiar de función. El <article> se aplana con
+   * display: contents para que copia y captura caigan en la misma rejilla (.feat-story).
+   */
+  @media (min-width: 960px) {
+    :global(.feat-story) {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--mk-space-16);
+    }
+    :global(.feat-story) .feature {
+      display: contents;
+    }
+    :global(.feat-story) .feature + .feature {
+      margin-top: 0;
+    }
+    :global(.feat-story) .feature-copy {
+      grid-column: 1;
+      grid-row: var(--row, auto);
+      order: 0;
+      align-content: center;
+      min-height: min(78vh, 720px);
+      padding-block: var(--mk-space-10);
+      opacity: 0.3;
+      transition: opacity 0.5s var(--sl-ease-out);
+    }
+    :global(.feat-story) .feature[data-active] .feature-copy,
+    :global(.feat-story:not([data-story-ready])) .feature-copy {
+      opacity: 1;
+    }
+    :global(.feat-story) .feature-media {
+      grid-column: 2;
+      grid-row: 1 / span 6;
+      align-self: start;
+      position: sticky;
+      top: clamp(104px, calc(50vh - 240px), 28vh);
+      display: grid;
+      gap: var(--mk-space-4);
+      opacity: 0;
+      visibility: hidden;
+      transform: translate3d(0, 18px, 0) scale(0.985);
+      transition:
+        opacity 0.45s var(--sl-ease-out),
+        transform 0.7s var(--sl-ease-out),
+        visibility 0s linear 0.45s;
+    }
+    :global(.feat-story) .feature[data-active] .feature-media,
+    :global(.feat-story:not([data-story-ready])) .feature:first-child .feature-media {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition-delay: 0s;
+    }
+    :global(.feat-story) .feature-hud {
+      display: flex;
+      align-items: center;
+      gap: var(--mk-space-4);
+      color: var(--mk-muted);
+      font-family: var(--sl-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+    }
+    .feature-hud-count b {
+      color: var(--mk-text);
+      font-weight: 600;
+    }
+    .feature-hud-segs {
+      display: flex;
+      flex: 1;
+      gap: 4px;
+      max-width: 180px;
+    }
+    .feature-hud-segs i {
+      flex: 1;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--sl-line-strong);
+    }
+    .feature-hud-segs i.is-lit {
+      background: color-mix(in srgb, var(--sl-signal) 45%, transparent);
+    }
+    .feature-hud-segs i.is-now {
+      background: var(--sl-signal);
+    }
+    .feature-hud-pill {
+      margin-left: auto;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--sl-action);
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+  }
+
   @media (min-width: 960px) {
     .feature {
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

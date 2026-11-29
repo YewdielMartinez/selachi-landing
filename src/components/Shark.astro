@@ -1,14 +1,17 @@
 ---
 /**
- * El tiburón del usuario (assets/logo/gemini-svg.svg): barras verticales en 4 grises.
+ * El tiburón del usuario (assets/logo/shark.svg): barras verticales en 4 grises.
  * Se lee el SVG original y se re-emite rect por rect para poder animar cada barra
- * (se levantan de izquierda a derecha) y reaccionar al cursor. No se dibuja nada nuevo.
+ * (se levantan de izquierda a derecha) y reaccionar al cursor y sonar. No se dibuja nada nuevo.
  */
 import raw from '../assets/logo/shark.svg?raw';
 
+type SharkVariant = 'hero' | 'mark' | 'cta' | 'footer';
+type SharkZone = 'tail' | 'peduncle' | 'body' | 'fin' | 'gills' | 'head';
+
 interface Props {
-  /** "hero": entra barra a barra y reacciona al cursor. "mark": estático, para la cabecera. */
-  variant?: 'hero' | 'mark';
+  /** "hero": interactivo con sonar. "mark": cabecera. "cta": cierre. "footer": silueta sutil. */
+  variant?: SharkVariant;
   class?: string;
   label?: string;
 }
@@ -24,6 +27,29 @@ const bars = [...raw.matchAll(/<rect class="(\w)" x="([\d.]+)" y="([\d.]+)" widt
 }));
 const minX = Math.min(...bars.map((b) => b.x));
 const pitch = 15;
+
+const maxCol = 34;
+/** Acento por columna: de #005EEB (cola) a #00AAFF (cabeza). */
+function accentFor(col: number): string {
+  const t = Math.min(1, Math.max(0, col / maxCol));
+  const g = Math.round(94 + (170 - 94) * t);
+  const b = Math.round(235 + (255 - 235) * t);
+  return `#00${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+}
+/** Cuánto acento lleva la barra en reposo (en %): sutil en la cola, más presente hacia la cabeza. */
+function baseMix(col: number): number {
+  const t = Math.min(1, Math.max(0, col / maxCol));
+  return Math.round(6 + 18 * t * Math.sqrt(t));
+}
+
+function getZone(col: number): SharkZone {
+  if (col <= 5) return 'tail';
+  if (col <= 8) return 'peduncle';
+  if (col <= 16) return 'body';
+  if (col <= 22) return 'fin';
+  if (col <= 28) return 'gills';
+  return 'head';
+}
 ---
 
 <svg
@@ -36,9 +62,34 @@ const pitch = 15;
   focusable="false"
 >
   {
-    bars.map((b) => (
-      <rect class={`c-${b.c}`} x={b.x} y={b.y} width={b.w} height={b.h} style={`--col:${Math.round((b.x - minX) / pitch)}`} />
-    ))
+    bars.map((b) => {
+      const col = Math.round((b.x - minX) / pitch);
+      const zone = getZone(col);
+      return (
+        <rect
+          class={`c-${b.c}`}
+          x={b.x}
+          y={b.y}
+          width={b.w}
+          height={b.h}
+          data-col={col}
+          data-zone={zone}
+          data-x={b.x}
+          data-y={b.y}
+          data-h={b.h}
+          data-tone={b.c}
+          style={`--col:${col};--a:${accentFor(col)};--m0:${baseMix(col)}`}
+        />
+      );
+    })
+  }
+  {
+    (variant === 'hero' || variant === 'cta') && (
+      <>
+        <circle class="shark-eye" cx="465" cy="155" r="2.7" />
+        <circle class="shark-sonar-ring" cx="465" cy="155" r="6" fill="none" />
+      </>
+    )
   }
 </svg>
 
@@ -48,6 +99,7 @@ const pitch = 15;
     --shark-l: #b8bbc2;
     --shark-m: #9fa2aa;
     --shark-d: #7a7d85;
+    --shark-tint: 1;
     width: 100%;
     height: auto;
     overflow: visible;
@@ -57,24 +109,67 @@ const pitch = 15;
     --shark-l: #424854;
     --shark-m: #5e6573;
     --shark-d: #828998;
+    --shark-mode: 1.15;
   }
-  .shark .c-w { fill: var(--shark-w); }
-  .shark .c-l { fill: var(--shark-l); }
-  .shark .c-m { fill: var(--shark-m); }
-  .shark .c-d { fill: var(--shark-d); }
+  /*
+   * Color de cada barra: su gris (tono del logo) mezclado con el acento de su columna.
+   * --m0 es el reposo (degradado cola -> cabeza), --mr lo que añade el motor (oleaje, cursor, sonar)
+   * y --shark-tint escala el acento según la variante. Sin JS o con movimiento reducido queda el reposo.
+   */
+  .shark .c-w { --tone: var(--shark-w); }
+  .shark .c-l { --tone: var(--shark-l); }
+  .shark .c-m { --tone: var(--shark-m); }
+  .shark .c-d { --tone: var(--shark-d); }
+  .shark rect {
+    fill: var(--tone);
+    fill: color-mix(in oklab, var(--a, var(--sl-signal)) min(90%, calc((var(--m0, 0) * var(--shark-tint, 1) * var(--shark-mode, 1) + var(--mr, 0)) * 1%)), var(--tone));
+  }
+  .shark--mark {
+    --shark-tint: 0.55;
+  }
+  .shark--footer {
+    --shark-tint: 0.8;
+  }
 
   .shark rect {
     transform-box: fill-box;
     transform-origin: 50% 100%;
   }
-  .shark--hero rect {
+
+  .shark-eye {
+    fill: var(--sl-signal);
+    opacity: 0.72;
+    transform-box: fill-box;
+    transform-origin: center;
+    shape-rendering: geometricPrecision;
+    pointer-events: none;
+  }
+
+  .shark-sonar-ring {
+    stroke: var(--sl-signal);
+    stroke-width: 1.75;
+    opacity: 0;
+    vector-effect: non-scaling-stroke;
+    shape-rendering: geometricPrecision;
+    pointer-events: none;
+  }
+
+  .shark--footer {
+    opacity: 0.56;
+    pointer-events: none;
+  }
+  html[data-mk-mode='light'] .shark--footer {
+    opacity: 0.64;
+  }
+
+  /* Fallback CSS únicamente antes de hidratar motion-kit/shark-engine para evitar interferencias con GSAP. */
+  html:not(.mk-ready) .shark--hero rect {
     animation: bar-up 0.8s var(--mk-ease-sheet) backwards;
     animation-delay: calc(var(--col) * 26ms + 120ms);
     transition: transform 0.45s var(--mk-ease-click), fill 0.3s ease;
   }
-  /* Micro-interacción: las barras bajo el cursor se levantan (el logo es un ecualizador). */
-  @media (hover: hover) {
-    .shark--hero rect:hover {
+  @media (hover: hover) and (pointer: fine) {
+    html:not(.mk-ready) .shark--hero rect:hover {
       transform: translateY(-10px);
       fill: var(--sl-signal);
       transition-duration: 0.12s;
@@ -87,8 +182,9 @@ const pitch = 15;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .shark--hero rect {
+    html:not(.mk-ready) .shark--hero rect {
       animation: none;
+      transition: none;
     }
   }
 </style>

@@ -5,6 +5,8 @@ import Shot from '../components/Shot.astro';
 import Feature from '../components/Feature.astro';
 import PerfChart from '../components/PerfChart.astro';
 import HarnessFlow from '../components/HarnessFlow.tsx';
+import WaveDivider from '../components/WaveDivider.astro';
+import AsciiShark from '../components/AsciiShark.astro';
 import { RELEASES_URL, REPO_URL } from '../lib/site';
 
 import chatDark from '../assets/shots/final-unified-chat-dark.png';
@@ -25,12 +27,47 @@ import approvalsDark from '../assets/shots/w8-delegation-approvals-dark.png';
 import profilesDark from '../assets/shots/w7-profiles-editor-dark.png';
 
 const extras = [
-  { t: 'Paleta de comandos', d: 'Ctrl+K: acciones, pestañas, proyectos, historial, git y presets, a dos teclas.' },
-  { t: 'Bloques de comando', d: 'Con la integración de shell (OSC 133) cada comando es un bloque: plegar, copiar la salida o saltar entre ellos.' },
-  { t: 'Arreglar con agente', d: 'En un comando fallido, envía comando, salida, carpeta y rama a un agente.' },
-  { t: 'Cola de atención', d: 'Los agentes que esperan una respuesta o una aprobación, en cualquier pestaña, con un atajo para saltar a ellos.' },
-  { t: 'Redacción de secretos', d: 'Oculta claves y tokens al copiar o al enviar salidas a un agente.' },
-  { t: 'Worktrees y checkpoints', d: 'Un worktree por pestaña o hilo y un checkpoint antes de que el agente toque nada.' },
+  { tag: 'Ctrl+K', isCommand: true, t: 'Paleta de comandos', d: 'Ctrl+K: acciones, pestañas, proyectos, historial, git y presets, a dos teclas.' },
+  { tag: 'OSC 133', t: 'Bloques de comando', d: 'Con la integración de shell (OSC 133) cada comando es un bloque: plegar, copiar la salida o saltar entre ellos.' },
+  { tag: 'Auto-fix', t: 'Arreglar con agente', d: 'En un comando fallido, envía comando, salida, carpeta y rama a un agente.' },
+  { tag: 'Cola', t: 'Cola de atención', d: 'Los agentes que esperan una respuesta o una aprobación, en cualquier pestaña, con un atajo para saltar a ellos.' },
+  { tag: 'Redacción', t: 'Redacción de secretos', d: 'Oculta claves y tokens al copiar o al enviar salidas a un agente.' },
+  { tag: 'Worktree', t: 'Worktrees y checkpoints', d: 'Un worktree por pestaña o hilo y un checkpoint antes de que el agente toque nada.' },
+];
+
+const showcaseTabs = [
+  {
+    id: 'chat',
+    tabKey: 'showcase.tab.chat',
+    tabLabel: 'Chat',
+    dark: chatDark,
+    light: chatLight,
+    alt: 'Selachi en modo chat: barra lateral con proyectos y pestañas, un hilo con Claude Code que explica un fallo del lexer y el compositor con el modelo y el permiso.',
+    priority: true,
+  },
+  {
+    id: 'usage',
+    tabKey: 'showcase.tab.usage',
+    tabLabel: 'Tokens y coste',
+    dark: usageDark,
+    light: usageLight,
+    alt: 'Panel de uso: 20,6 M de tokens facturables esta semana por agente, límites de 5 horas y de 7 días, pronósticos y gasto por rama.',
+  },
+  {
+    id: 'git',
+    tabKey: 'showcase.tab.git',
+    tabLabel: 'Git y PR',
+    dark: gitDark,
+    light: gitLight,
+    alt: 'Panel de git con la rama main, archivos en stage, cambios, historial, checkpoints y un diff en línea.',
+  },
+  {
+    id: 'map',
+    tabKey: 'showcase.tab.map',
+    tabLabel: 'Mapa de subagentes',
+    dark: mapDark,
+    alt: 'Mapa de subagentes: árbol de delegaciones con el inspector en vivo, el comando en ejecución y las aprobaciones.',
+  },
 ];
 ---
 
@@ -39,127 +76,208 @@ const extras = [
   description="Terminal nativa en Rust y GPUI para Windows: uso de tokens y coste, panel de git, chat con Claude Code, Codex, OpenCode, Gemini y Antigravity, y un harness para delegar entre agentes. Unos 86 MB de RAM en reposo."
   path="/"
 >
-  <section class="hero" aria-labelledby="hero-title">
+  <section class="hero" aria-labelledby="hero-title" data-hero>
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container hero-kicker">
+      <span data-i18n="hero.kickerL">Terminal nativa para Windows</span>
+      <span data-i18n="hero.kickerR">Libre y de código abierto</span>
+    </div>
     <div class="container hero-grid">
       <div class="hero-copy">
-        <h1 id="hero-title" class="h-display">La terminal para trabajar con agentes de IA.</h1>
-        <p class="lead">
+        <h1 id="hero-title" class="h-display" data-hero-title data-i18n="hero.title">La terminal para trabajar con agentes de IA.</h1>
+        <p class="lead" data-hero-stagger data-i18n="hero.lead">
           Selachi es una terminal nativa y ligera para Windows. Muestra cuánto gastas en tokens, el estado de tu rama y de tu PR, deja
           chatear con tus agentes y permite que uno delegue tareas en otro, con límites y con tu aprobación.
         </p>
-        <div class="hero-cta">
+        <div class="hero-cta" data-hero-stagger>
           {/* TODO(releases): el repo puede no ser público todavía; la URL vive en src/lib/site.ts */}
-          <a class="mk-button mk-button--primary mk-button--lg btn-action" href={RELEASES_URL}>Descargar para Windows</a>
-          <a class="mk-button mk-button--roll mk-button--lg" href="/docs/instalar/"><span class="mk-roll" data-text="Leer la documentación">Leer la documentación</span><span class="mk-roll__arrow" aria-hidden="true"><span data-icon="→">→</span></span></a>
+          <a class="mk-button mk-button--primary mk-button--lg btn-action" href={RELEASES_URL} data-i18n="hero.ctaPrimary">Descargar para Windows</a>
+          <a class="mk-button mk-button--roll mk-button--lg" href="/docs/instalar/"><span class="mk-roll" data-text="Leer la documentación" data-i18n="hero.ctaSecondary" data-i18n-attr="data-text:hero.ctaSecondary">Leer la documentación</span><span class="mk-roll__arrow" aria-hidden="true"><span data-icon="→">→</span></span></a>
         </div>
-        <p class="hero-note">Gratis y de código abierto (MIT). Instalador por usuario, sin administrador. <a href={REPO_URL}>Código en GitHub</a>.</p>
+        <p class="hero-note" data-hero-stagger data-i18n-html="hero.note">Gratis y de código abierto (MIT). Instalador por usuario, sin administrador. <a href={REPO_URL}>Código en GitHub</a>.</p>
       </div>
-      <div class="hero-shark" aria-hidden="true">
-        <Shark variant="hero" />
+      <div class="hero-shark" data-shark-hero>
+        <div
+          class="hero-shark-canvas"
+          role="button"
+          tabindex="0"
+          aria-label="Tiburón interactivo de Selachi: pulsa para emitir señal de sonar"
+          data-i18n-attr="aria-label:hero.sharkLabel"
+        >
+          <Shark variant="hero" />
+        </div>
       </div>
     </div>
-    <div class="container hero-shot">
-      <Shot
-        dark={chatDark}
-        light={chatLight}
-        alt="Selachi en modo chat: barra lateral con proyectos y pestañas, un hilo con Claude Code que explica un fallo del lexer y el compositor con el modelo y el permiso."
-        priority
-        sizes="(min-width: 1264px) 1200px, 100vw"
-        widths={[480, 768, 1100, 1500]}
-      />
+    <div class="container hero-foot">
+      <a class="hero-scroll" href="#vistas"><span data-i18n="hero.scroll">Desliza</span><span class="hero-scroll-arrow" aria-hidden="true">↓</span></a>
+    </div>
+    <div class="container hero-shot" id="vistas" data-hero-showcase>
+      <div class="hero-showcase-bar">
+        <div class="mk-segmented hero-switcher" data-mk="tabs" role="tablist" aria-label="Vistas de Selachi" data-i18n-attr="aria-label:showcase.tablist">
+          {
+            showcaseTabs.map((t, i) => (
+              <button
+                type="button"
+                id={`hero-tab-${t.id}`}
+                data-mk-tab={t.id}
+                role="tab"
+                aria-selected={i === 0 ? 'true' : 'false'}
+                aria-controls={`hero-panel-${t.id}`}
+                data-i18n={t.tabKey}
+              >
+                {t.tabLabel}
+              </button>
+            ))
+          }
+          <span data-mk-indicator=""></span>
+        </div>
+      </div>
+      <div class="hero-stage">
+        {
+          showcaseTabs.map((t, i) => (
+            <div
+              class="hero-panel"
+              id={`hero-panel-${t.id}`}
+              role="tabpanel"
+              aria-labelledby={`hero-tab-${t.id}`}
+              data-hero-panel={t.id}
+              hidden={i !== 0}
+            >
+              <Shot
+                dark={t.dark}
+                light={t.light}
+                alt={t.alt}
+                priority={Boolean(t.priority)}
+                sizes="(min-width: 1264px) 1200px, 100vw"
+                widths={[480, 768, 1100, 1500]}
+              />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <div class="container stack-strip">
+      <p class="stack-label" data-i18n="stack.label">Funciona con</p>
+      <div class="stack-marquee mk-marquee" data-stack-marquee>
+        <ul class="stack-group"><li>Claude Code</li><li>Codex</li><li>OpenCode</li><li>Gemini</li><li>Antigravity</li><li>PowerShell</li><li>ConPTY</li><li>MCP</li><li>Rust</li><li>GPUI</li></ul>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="funciones" aria-labelledby="funciones-title">
+  <WaveDivider from="bg" to="ocean" fin />
+
+  <section class="section section--ocean" id="funciones" aria-labelledby="funciones-title">
     <div class="container">
-      <header class="section-head" data-reveal>
-        <h2 id="funciones-title" class="h-section">Lo que necesitas ver mientras un agente trabaja.</h2>
-        <p class="lead">Una terminal real, con ConPTY y PowerShell, más los paneles que normalmente tienes repartidos entre otras herramientas.</p>
+      <header class="section-head">
+        <p class="eyebrow" aria-hidden="true"><span class="eyebrow-slash">//</span> <span data-i18n="eyebrow.funciones">Funciones</span><span class="eyebrow-count">01 / 04</span></p>
+        <h2 id="funciones-title" class="h-section" data-words-key="funciones.title">Lo que necesitas ver mientras un agente trabaja.</h2>
+        <p class="lead" role="group" data-fill-key="funciones.lead">Una terminal real, con ConPTY y PowerShell, más los paneles que normalmente tienes repartidos entre otras herramientas.</p>
       </header>
 
-      <Feature title="Cuántos tokens y cuánto dinero, por sesión y por semana.">
-        <p>
-          Selachi lee los registros que Claude Code y Codex ya escriben en tu máquina (y la base de datos local de OpenCode y Antigravity), sin enviar nada a ningún servidor.
-        </p>
-        <ul>
-          <li><strong>Sesión, día y semana</strong>, y desglose por rama.</li>
-          <li><strong>Límites</strong> de 5 horas y semanales con su origen: «oficial» o «estimado».</li>
-          <li><strong>Pronóstico</strong>: a este ritmo, cuándo llegas al 100 %.</li>
-        </ul>
-        <Fragment slot="media">
-          <Shot dark={usageDark} light={usageLight} alt="Panel de uso: 20,6 M de tokens facturables esta semana por agente, límites de 5 horas y de 7 días, pronósticos y gasto por rama." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
-        </Fragment>
-      </Feature>
+      <div class="feat-story" data-feat-story>
+        <Feature num="01" short="Tokens y coste" shortKey="feat.short.0" title="Cuántos tokens y cuánto dinero, por sesión y por semana." titleKey="feat.usage.title">
+          <div data-i18n-html="feat.usage.body">
+            <p>
+              Selachi lee los registros que Claude Code y Codex ya escriben en tu máquina (y la base de datos local de OpenCode y Antigravity), sin enviar nada a ningún servidor.
+            </p>
+            <ul>
+              <li><strong>Sesión, día y semana</strong>, y desglose por rama.</li>
+              <li><strong>Límites</strong> de 5 horas y semanales con su origen: «oficial» o «estimado».</li>
+              <li><strong>Pronóstico</strong>: a este ritmo, cuándo llegas al 100 %.</li>
+            </ul>
+          </div>
+          <Fragment slot="media">
+            <Shot dark={usageDark} light={usageLight} alt="Panel de uso: 20,6 M de tokens facturables esta semana por agente, límites de 5 horas y de 7 días, pronósticos y gasto por rama." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
+          </Fragment>
+        </Feature>
 
-      <Feature title="Tu rama, tus cambios y el estado del PR, sin salir de la terminal." flip>
-        <p>Un panel con el estado de git y las acciones habituales. Las operaciones sensibles muestran una vista previa y piden confirmación.</p>
-        <ul>
-          <li><strong>Stage, commit, pull y push</strong>, historial y checkpoints.</li>
-          <li><strong>PR y checks de CI</strong> de la rama actual, con <code>gh</code>. Si un check falla, puedes enviarlo al agente.</li>
-          <li><strong>Worktrees</strong>: crear, listar y abrir.</li>
-        </ul>
-        <Fragment slot="media">
-          <Shot dark={gitDark} light={gitLight} alt="Panel de git con la rama main, archivos en stage, cambios, historial, checkpoints y un diff en línea." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
-        </Fragment>
-      </Feature>
+        <Feature num="02" short="Git y PR" shortKey="feat.short.1" title="Tu rama, tus cambios y el estado del PR, sin salir de la terminal." titleKey="feat.git.title" flip>
+          <div data-i18n-html="feat.git.body">
+            <p>Un panel con el estado de git y las acciones habituales. Las operaciones sensibles muestran una vista previa y piden confirmación.</p>
+            <ul>
+              <li><strong>Stage, commit, pull y push</strong>, historial y checkpoints.</li>
+              <li><strong>PR y checks de CI</strong> de la rama actual, con <code>gh</code>. Si un check falla, puedes enviarlo al agente.</li>
+              <li><strong>Worktrees</strong>: crear, listar y abrir.</li>
+            </ul>
+          </div>
+          <Fragment slot="media">
+            <Shot dark={gitDark} light={gitLight} alt="Panel de git con la rama main, archivos en stage, cambios, historial, checkpoints y un diff en línea." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
+          </Fragment>
+        </Feature>
 
-      <Feature title="Habla con tus agentes en hilos, o usa su CLI en la terminal.">
-        <p>El mismo trabajo, dos vistas. El chat usa la sesión de cada CLI: Selachi no pide claves de API.</p>
-        <ul>
-          <li><strong>Claude Code, Codex, OpenCode, Gemini y Antigravity</strong>.</li>
-          <li>Herramientas agrupadas en una línea, aprobaciones en el propio hilo y coste por mensaje.</li>
-          <li><strong>Puente chat ↔ terminal</strong>: cada comando del agente se abre en la terminal.</li>
-        </ul>
-        <Fragment slot="media">
-          <Shot dark={approvalDark} alt="Hilo de chat con un plan de cuatro pasos, un comando de cargo y una petición de permiso para ejecutar Bash con los botones Permitir y Rechazar." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
-        </Fragment>
-      </Feature>
+        <Feature num="03" short="Chat" shortKey="feat.short.2" title="Habla con tus agentes en hilos, o usa su CLI en la terminal." titleKey="feat.chat.title">
+          <div data-i18n-html="feat.chat.body">
+            <p>El mismo trabajo, dos vistas. El chat usa la sesión de cada CLI: Selachi no pide claves de API.</p>
+            <ul>
+              <li><strong>Claude Code, Codex, OpenCode, Gemini y Antigravity</strong>.</li>
+              <li>Herramientas agrupadas en una línea, aprobaciones en el propio hilo y coste por mensaje.</li>
+              <li><strong>Puente chat ↔ terminal</strong>: cada comando del agente se abre en la terminal.</li>
+            </ul>
+          </div>
+          <Fragment slot="media">
+            <Shot dark={approvalDark} alt="Hilo de chat con un plan de cuatro pasos, un comando de cargo y una petición de permiso para ejecutar Bash con los botones Permitir y Rechazar." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
+          </Fragment>
+        </Feature>
 
-      <Feature title="Quién dejó qué corriendo, y en qué puerto." flip>
-        <p>
-          Los agentes lanzan servidores que se quedan vivos. Cada terminal y cada hilo corre dentro de un Job Object de Windows, así que Selachi sabe a quién pertenece cada proceso.
-        </p>
-        <ul>
-          <li><strong>Huérfanos</strong> y «zombis de puerto» (el típico «puerto 5173 ya está en uso»).</li>
-          <li><strong>Detener</strong> un árbol, siempre con vista previa y confirmación.</li>
-          <li>No toca procesos que no estén en sus jobs sin que tú lo elijas.</li>
-        </ul>
-        <Fragment slot="media">
-          <Shot dark={procsDark} light={procsLight} alt="Panel de procesos agrupado por agente, con huérfanos, puertos en escucha, RAM y el botón Limpiar huérfanos." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
-        </Fragment>
-      </Feature>
+        <Feature num="04" short="Procesos" shortKey="feat.short.3" title="Quién dejó qué corriendo, y en qué puerto." titleKey="feat.procs.title" flip>
+          <div data-i18n-html="feat.procs.body">
+            <p>
+              Los agentes lanzan servidores que se quedan vivos. Cada terminal y cada hilo corre dentro de un Job Object de Windows, así que Selachi sabe a quién pertenece cada proceso.
+            </p>
+            <ul>
+              <li><strong>Huérfanos</strong> y «zombis de puerto» (el típico «puerto 5173 ya está en uso»).</li>
+              <li><strong>Detener</strong> un árbol, siempre con vista previa y confirmación.</li>
+              <li>No toca procesos que no estén en sus jobs sin que tú lo elijas.</li>
+            </ul>
+          </div>
+          <Fragment slot="media">
+            <Shot dark={procsDark} light={procsLight} alt="Panel de procesos agrupado por agente, con huérfanos, puertos en escucha, RAM y el botón Limpiar huérfanos." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
+          </Fragment>
+        </Feature>
 
-      <Feature title="Lee código y revisa diffs sin abrir un IDE.">
-        <p>Un visor de solo lectura: para editar, el botón «Abrir en editor».</p>
-        <ul>
-          <li><strong>Código, diff contra HEAD, Markdown, JSON/TOML</strong> e imágenes.</li>
-          <li><strong>Plugins de gramática</strong>: la versión base resalta JSON, TOML, CSS, HTML y Markdown; C#, Rust, TypeScript, Python, PowerShell… se instalan aparte.</li>
-          <li>Ctrl+clic en una ruta de la salida de la terminal la abre aquí.</li>
-        </ul>
-        <Fragment slot="media">
-          <Shot dark={viewerDark} light={viewerLight} alt="Visor de archivos con árbol de carpetas, resaltado de sintaxis de Rust y números de línea." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
-        </Fragment>
-      </Feature>
+        <Feature num="05" short="Visor" shortKey="feat.short.4" title="Lee código y revisa diffs sin abrir un IDE." titleKey="feat.viewer.title">
+          <div data-i18n-html="feat.viewer.body">
+            <p>Un visor de solo lectura: para editar, el botón «Abrir en editor».</p>
+            <ul>
+              <li><strong>Código, diff contra HEAD, Markdown, JSON/TOML</strong> e imágenes.</li>
+              <li><strong>Plugins de gramática</strong>: la versión base resalta JSON, TOML, CSS, HTML y Markdown; C#, Rust, TypeScript, Python, PowerShell… se instalan aparte.</li>
+              <li>Ctrl+clic en una ruta de la salida de la terminal la abre aquí.</li>
+            </ul>
+          </div>
+          <Fragment slot="media">
+            <Shot dark={viewerDark} light={viewerLight} alt="Visor de archivos con árbol de carpetas, resaltado de sintaxis de Rust y números de línea." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
+          </Fragment>
+        </Feature>
 
-      <Feature title="Cinco presets y ajustes finos, en vivo." flip>
-        <p>Del terminal mínimo al orquestador de varios paneles. Cambias de preset desde un panel desplegable (<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>L</kbd>) y se aplica al instante.</p>
-        <ul>
-          <li><strong>Terminal, Espacios, Orquestador, Chat y Zen</strong>, más los tuyos.</li>
-          <li>Responsive: se adapta desde media pantalla hasta 4K.</li>
-          <li><strong>Tab inteligente</strong> en PowerShell: acepta la sugerencia gris o abre el menú de completado.</li>
-        </ul>
-        <Fragment slot="media">
-          <Shot dark={layoutDark} light={layoutLight} alt="Panel de layout con las miniaturas de los presets Terminal, Espacios, Orquestador, Chat y Zen, y las opciones de pestañas y sidebar." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
-        </Fragment>
-      </Feature>
+        <Feature num="06" short="Layouts" shortKey="feat.short.5" title="Cinco presets y ajustes finos, en vivo." titleKey="feat.layout.title" flip>
+          <div data-i18n-html="feat.layout.body">
+            <p>Del terminal mínimo al orquestador de varios paneles. Cambias de preset desde un panel desplegable (<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>L</kbd>) y se aplica al instante.</p>
+            <ul>
+              <li><strong>Terminal, Espacios, Orquestador, Chat y Zen</strong>, más los tuyos.</li>
+              <li>Responsive: se adapta desde media pantalla hasta 4K.</li>
+              <li><strong>Tab inteligente</strong> en PowerShell: acepta la sugerencia gris o abre el menú de completado.</li>
+            </ul>
+          </div>
+          <Fragment slot="media">
+            <Shot dark={layoutDark} light={layoutLight} alt="Panel de layout con las miniaturas de los presets Terminal, Espacios, Orquestador, Chat y Zen, y las opciones de pestañas y sidebar." sizes="(min-width: 960px) 58vw, 100vw" widths={[480, 768, 1100]} />
+          </Fragment>
+        </Feature>
+      </div>
 
       <div class="extras" data-reveal>
-        <h3 class="extras-title">Y además</h3>
+        <h3 class="extras-title" data-weight-key="extras.title">Y además</h3>
         <div class="extras-grid" data-glow-group>
-          {extras.map((e) => (
+          {extras.map((e, i) => (
             <div class="mk-glow-card extra">
-              <h4>{e.t}</h4>
-              <p>{e.d}</p>
+              <div class="extra-head">
+                {e.isCommand ? (
+                  <button type="button" class="extra-try-btn" data-open-command data-i18n="extras.0.try">Probar Ctrl+K</button>
+                ) : (
+                  <span class="extra-tag" data-i18n={`extras.${i}.tag`}>{e.tag}</span>
+                )}
+              </div>
+              <h4 data-i18n={`extras.${i}.t`}>{e.t}</h4>
+              <p data-i18n={`extras.${i}.d`}>{e.d}</p>
             </div>
           ))}
         </div>
@@ -167,11 +285,14 @@ const extras = [
     </div>
   </section>
 
-  <section class="section section--tonal" id="agentes" aria-labelledby="agentes-title">
+  <WaveDivider from="ocean" to="bg" flip />
+
+  <section class="section" id="agentes" aria-labelledby="agentes-title">
     <div class="container">
-      <header class="section-head" data-reveal>
-        <h2 id="agentes-title" class="h-section">Un agente que delega en otro, con las riendas en tu mano.</h2>
-        <p class="lead">
+      <header class="section-head">
+        <p class="eyebrow" aria-hidden="true"><span class="eyebrow-slash">//</span> <span data-i18n="eyebrow.agentes">Agentes y delegación</span><span class="eyebrow-count">02 / 04</span></p>
+        <h2 id="agentes-title" class="h-section" data-words-key="agentes.title">Un agente que delega en otro, con las riendas en tu mano.</h2>
+        <p class="lead" role="group" data-fill-key="agentes.lead">
           Desde Claude Code, Antigravity o cualquier cliente MCP puedes pedir una segunda opinión a Codex, una revisión a Gemini o trabajo
           paralelo a OpenCode. Selachi lo lanza, lo aísla, lo mide y lo muestra. Recorre el flujo:
         </p>
@@ -181,68 +302,175 @@ const extras = [
       <div class="harness-shots" data-reveal>
         <div class="harness-shot-main">
           <Shot dark={mapDark} alt="Mapa de subagentes: árbol de delegaciones con el inspector en vivo, el comando en ejecución y las aprobaciones." sizes="(min-width: 960px) 62vw, 100vw" widths={[480, 768, 1100, 1500]} />
-          <p class="shot-cap"><b>Mapa de subagentes</b> con árbol, grafo y línea de tiempo; el inspector muestra el prompt exacto, los límites, la actividad en vivo y el coste.</p>
+          <p class="shot-cap" data-i18n-html="agentes.capMain"><b>Mapa de subagentes</b> con árbol, grafo y línea de tiempo; el inspector muestra el prompt exacto, los límites, la actividad en vivo y el coste.</p>
         </div>
         <div class="harness-shot-side">
           <Shot dark={approvalsDark} alt="Ajustes de delegación: agentes permitidos, permiso máximo, aprobación de comandos, profundidad, tiempo máximo y presupuesto diario." sizes="(min-width: 960px) 30vw, 100vw" widths={[480, 768]} />
-          <p class="shot-cap"><b>Límites</b> que configuras en Ajustes.</p>
+          <p class="shot-cap" data-i18n-html="agentes.capLimits"><b>Límites</b> que configuras en Ajustes.</p>
         </div>
         <div class="harness-shot-side">
           <Shot dark={profilesDark} alt="Editor de perfiles de subagente con nombre, descripción, ámbito, agente, modelo, esfuerzo y permiso." sizes="(min-width: 960px) 30vw, 100vw" widths={[480, 768]} />
-          <p class="shot-cap"><b>Perfiles</b>: «Tests», «Revisor de seguridad»… con su agente y sus límites.</p>
+          <p class="shot-cap" data-i18n-html="agentes.capProfiles"><b>Perfiles</b>: «Tests», «Revisor de seguridad»… con su agente y sus límites.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="rendimiento" aria-labelledby="rend-title">
+  <WaveDivider from="bg" to="ocean" />
+
+  <section class="section section--ocean" id="rendimiento" aria-labelledby="rend-title">
     <div class="container">
-      <header class="section-head" data-reveal>
-        <h2 id="rend-title" class="h-section">Ligera por diseño, y medida.</h2>
-        <p class="lead">
+      <header class="section-head">
+        <p class="eyebrow" aria-hidden="true"><span class="eyebrow-slash">//</span> <span data-i18n="eyebrow.rendimiento">Rendimiento</span><span class="eyebrow-count">03 / 04</span></p>
+        <h2 id="rend-title" class="h-section" data-words-key="rendimiento.title">Ligera por diseño, y medida.</h2>
+        <p class="lead" data-i18n-html="rendimiento.lead">
           Es la razón de que Selachi exista: una terminal que puedes dejar abierta todo el día. Esto es lo que mide su propio harness
           (<code>bench/compare.ps1</code>) en Windows, en release y sin tocar nada, en la misma máquina.
         </p>
       </header>
       <PerfChart />
-      <p class="perf-notes">
+      <p class="perf-notes" data-i18n-html="rendimiento.notes">
         Selachi usa algo más de CPU en reposo que Windows Terminal (0,6 % frente a 0,05 % de un núcleo): es un número honesto, no uno elegido. Memoria: «RAM privada» (Private Bytes), que no cuenta
         DLL compartidas. Arranque: hasta la primera ventana visible. Son medidas de una sola máquina; la tuya dará otros números.
       </p>
     </div>
   </section>
 
+  <WaveDivider from="ocean" to="bg" flip />
+
   <section class="section cta" id="descargar" aria-labelledby="cta-title">
     <div class="container">
-      <div class="cta-inner" data-reveal>
-        <h2 id="cta-title" class="h-section">Pruébala en Windows.</h2>
-        <p class="lead">
-          Software libre bajo licencia MIT. El instalador es por usuario y no necesita administrador. Aún no está firmado: SmartScreen puede mostrar un aviso la primera vez.
-        </p>
-        <div class="hero-cta">
-          {/* TODO(releases): ver src/lib/site.ts */}
-          <a class="mk-button mk-button--primary mk-button--lg btn-action" href={RELEASES_URL}>Descargar desde GitHub</a>
-          <a class="mk-button mk-button--roll mk-button--lg" href="/docs/primeros-pasos/"><span class="mk-roll" data-text="Primeros pasos">Primeros pasos</span><span class="mk-roll__arrow" aria-hidden="true"><span data-icon="→">→</span></span></a>
+      <div class="cta-inner" data-reveal data-shark-cta>
+        <div class="cta-waves" data-cta-wave aria-hidden="true">
+          <svg class="cta-wave-svg cta-wave-svg--back" data-cta-wave-back viewBox="0 0 2880 140" preserveAspectRatio="none" focusable="false">
+            <path d="M0,74 C180,74 300,28 480,28 C660,28 780,108 960,108 C1140,108 1260,74 1440,74 C1620,74 1740,28 1920,28 C2100,28 2220,108 2400,108 C2580,108 2700,74 2880,74 L2880,140 L0,140 Z" class="cta-wave__back" />
+          </svg>
+          <svg class="cta-wave-svg cta-wave-svg--front" data-cta-wave-front viewBox="0 0 2880 140" preserveAspectRatio="none" focusable="false">
+            <path d="M0,48 C160,48 260,112 480,112 C700,112 800,42 960,42 C1120,42 1260,48 1440,48 C1600,48 1700,112 1920,112 C2140,112 2240,42 2400,42 C2560,42 2700,48 2880,48 L2880,140 L0,140 Z" class="cta-wave__fill" />
+            <path d="M0,48 C160,48 260,112 480,112 C700,112 800,42 960,42 C1120,42 1260,48 1440,48 C1600,48 1700,112 1920,112 C2140,112 2240,42 2400,42 C2560,42 2700,48 2880,48" class="cta-wave__ridge" fill="none" />
+          </svg>
+        </div>
+        <div class="cta-copy">
+          <p class="eyebrow" aria-hidden="true"><span class="eyebrow-slash">//</span> <span data-i18n="eyebrow.descargar">Descargar</span><span class="eyebrow-count">04 / 04</span></p>
+          <h2 id="cta-title" class="h-section" data-words-key="cta.title">Pruébala en Windows.</h2>
+          <p class="lead" data-i18n="cta.lead">
+            Software libre bajo licencia MIT. El instalador es por usuario y no necesita administrador. Aún no está firmado: SmartScreen puede mostrar un aviso la primera vez.
+          </p>
+          <div class="hero-cta">
+            {/* TODO(releases): ver src/lib/site.ts */}
+            <a class="mk-button mk-button--primary mk-button--lg btn-action" href={RELEASES_URL} data-i18n="cta.primary">Descargar desde GitHub</a>
+            <a class="mk-button mk-button--roll mk-button--lg" href="/docs/primeros-pasos/"><span class="mk-roll" data-text="Primeros pasos" data-i18n="cta.secondary" data-i18n-attr="data-text:cta.secondary">Primeros pasos</span><span class="mk-roll__arrow" aria-hidden="true"><span data-icon="→">→</span></span></a>
+          </div>
+          <div class="cta-cmd">
+            <span class="cta-cmd-label" data-i18n="cta.copyHint">Registrar servidor MCP en Claude Code:</span>
+            <div class="cta-cmd-row">
+              <code>claude mcp add -s user selachi -- "$env:LOCALAPPDATA\Programs\Selachi\selachi-agent.exe" mcp</code>
+              <button
+                type="button"
+                class="cta-copy-btn"
+                data-copy-cmd='claude mcp add -s user selachi -- "$env:LOCALAPPDATA\Programs\Selachi\selachi-agent.exe" mcp'
+                data-i18n="cta.copyBtn"
+              >Copiar</button>
+            </div>
+          </div>
+        </div>
+        <div class="cta-shark" aria-hidden="true">
+          <Shark variant="cta" />
         </div>
       </div>
     </div>
   </section>
+
+  <AsciiShark />
 </Base>
 
 <style>
   .hero {
     position: relative;
-    padding-top: clamp(32px, 6vw, 88px);
+    isolation: isolate;
+    padding-top: clamp(20px, 3vw, 40px);
+    padding-bottom: clamp(36px, 5vw, 72px);
+  }
+  /* Luz de acento que sigue al cursor (solo puntero fino; ver main.ts). */
+  .hero-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      520px circle at var(--hx, 70%) var(--hy, 30%),
+      color-mix(in srgb, var(--sl-signal) 9%, transparent),
+      transparent 70%
+    );
+    opacity: var(--ho, 0);
+    transition: opacity 0.6s var(--sl-ease-out);
+  }
+  html[data-mk-mode='light'] .hero-glow {
+    background: radial-gradient(
+      520px circle at var(--hx, 70%) var(--hy, 30%),
+      color-mix(in srgb, var(--sl-action) 7%, transparent),
+      transparent 70%
+    );
+  }
+  .hero-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--mk-space-2) var(--mk-space-6);
+    color: var(--mk-muted);
+    font-family: var(--sl-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .hero-foot {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .hero-scroll {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--mk-muted);
+    font-family: var(--sl-mono);
+    font-size: 0.8125rem;
+    text-decoration: none;
+    transition: color 0.2s var(--sl-ease-out);
+  }
+  .hero-scroll:hover {
+    color: var(--mk-text);
+  }
+  .hero-scroll-arrow {
+    display: inline-block;
+    animation: hero-nudge 2.2s var(--sl-ease-out) infinite;
+  }
+  @keyframes hero-nudge {
+    0%, 55%, 100% { transform: translateY(0); }
+    30% { transform: translateY(4px); }
+  }
+  @media (min-width: 960px) and (min-height: 700px) {
+    /* Primera pantalla completa, como un póster: antetítulo arriba, mensaje al centro, «desliza» abajo. */
+    .hero-grid {
+      min-height: calc(100svh - 230px);
+    }
+  }
+  @media (max-width: 640px) {
+    .hero-kicker span + span {
+      display: none;
+    }
   }
   .hero-grid {
     display: grid;
     gap: var(--mk-space-10);
     align-items: center;
+    padding-top: clamp(28px, 6vw, 72px);
   }
   .hero-copy {
     display: grid;
     gap: var(--mk-space-6);
     justify-items: start;
+    min-width: 0;
   }
   .hero-cta {
     display: flex;
@@ -255,11 +483,71 @@ const extras = [
     font-size: 0.9375rem;
   }
   .hero-shark {
+    display: grid;
     width: min(100%, 440px);
+    min-width: 0;
     justify-self: center;
   }
+  .hero-shark-canvas {
+    position: relative;
+    width: 100%;
+    padding: var(--mk-space-2);
+    border-radius: var(--mk-radius-md);
+    cursor: pointer;
+    outline-offset: 6px;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 180ms var(--sl-ease-out);
+  }
+  .hero-shark-canvas:active {
+    transform: scale(0.985);
+  }
+
   .hero-shot {
-    margin-top: clamp(48px, 7vw, 96px);
+    display: grid;
+    gap: var(--mk-space-4);
+    margin-top: clamp(24px, 3vw, 40px);
+  }
+  .hero-showcase-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mk-space-3) var(--mk-space-4);
+    min-width: 0;
+  }
+  .hero-switcher {
+    max-width: 100%;
+    background: var(--mk-surface-2);
+    box-shadow: inset 0 0 0 1px var(--sl-line);
+  }
+  .hero-switcher > button {
+    height: 34px;
+    padding: 0 14px;
+    font-family: var(--sl-font);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .hero-switcher > button[aria-selected='true'] {
+    color: var(--mk-text);
+    font-weight: 600;
+  }
+  .hero-stage {
+    position: relative;
+    min-width: 0;
+  }
+  .hero-panel {
+    min-width: 0;
+  }
+  .hero-panel[hidden] {
+    display: none;
+  }
+  @media (max-width: 520px) {
+    .hero-switcher > button {
+      height: 32px;
+      padding: 0 11px;
+      font-size: 0.8125rem;
+    }
   }
   @media (min-width: 960px) {
     .hero-grid {
@@ -269,13 +557,101 @@ const extras = [
   @media (max-width: 959px) {
     .hero-shark {
       order: -1;
-      width: min(56%, 220px);
+      width: min(100%, 340px);
       justify-self: start;
+    }
+    .hero-shark-canvas {
+      max-width: 240px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-scroll-arrow {
+      animation: none;
+    }
+    .hero-shark-canvas,
+    .hero-shark-canvas:active {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  .stack-strip {
+    display: flex;
+    align-items: center;
+    gap: var(--mk-space-6);
+    margin-top: clamp(40px, 5vw, 64px);
+    min-width: 0;
+  }
+  .stack-label {
+    flex: none;
+    color: var(--mk-muted);
+    font-family: var(--sl-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .stack-marquee {
+    --mk-marquee-gap: 0px;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .stack-group {
+    display: flex;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stack-group li {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: clamp(14px, 2vw, 26px);
+    color: color-mix(in srgb, var(--mk-text) 62%, transparent);
+    font-size: clamp(0.9375rem, 0.88rem + 0.3vw, 1.125rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: color 0.25s var(--sl-ease-out);
+  }
+  .stack-group li::after {
+    content: '';
+    width: 4px;
+    height: 4px;
+    margin-left: clamp(28px, 4vw, 52px);
+    border-radius: 50%;
+    background: var(--sl-signal);
+    opacity: 0.55;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .stack-marquee:hover > * {
+      animation-play-state: paused;
+    }
+    .stack-group li:hover {
+      color: var(--mk-text);
+    }
+  }
+  @media (max-width: 640px) {
+    .stack-strip {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--mk-space-3);
+    }
+    .stack-marquee {
+      width: 100%;
     }
   }
 
   .section--tonal {
     background: var(--mk-surface-2);
+  }
+
+  :global(.feature-text > [data-i18n-html]) {
+    display: grid;
+    gap: var(--mk-space-3);
   }
 
   .extras {
@@ -302,7 +678,54 @@ const extras = [
     }
   }
   .extra {
+    display: grid;
+    align-content: start;
     padding: var(--mk-space-6);
+  }
+  .extra-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mk-space-2);
+    margin-bottom: var(--mk-space-3);
+  }
+  .extra-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--mk-surface-3);
+    box-shadow: inset 0 0 0 1px var(--sl-line);
+    color: var(--mk-muted);
+    font-family: var(--sl-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+  }
+  .extra-try-btn {
+    appearance: none;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sl-signal) 14%, var(--mk-surface-3));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl-signal) 38%, transparent);
+    color: var(--mk-accent);
+    font-family: var(--sl-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .extra-try-btn:hover {
+      background: color-mix(in srgb, var(--sl-signal) 22%, var(--mk-surface-3));
+      box-shadow: inset 0 0 0 1px var(--mk-accent);
+    }
   }
   .extra h4 {
     margin: 0 0 var(--mk-space-2);
@@ -346,15 +769,131 @@ const extras = [
   }
 
   .cta {
-    padding-top: 0;
+    padding-top: clamp(48px, 6vw, 88px);
   }
   .cta-inner {
+    position: relative;
     display: grid;
-    gap: var(--mk-space-6);
-    justify-items: start;
-    padding: clamp(32px, 6vw, 72px) clamp(24px, 5vw, 64px);
+    gap: var(--mk-space-8);
+    align-items: center;
+    padding: clamp(28px, 5vw, 64px) clamp(20px, 5vw, 64px);
     border-radius: var(--mk-radius-xl);
     background: var(--mk-surface-2);
     box-shadow: inset 0 0 0 1px var(--sl-line);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .cta-waves {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: clamp(72px, 11vw, 132px);
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .cta-wave-svg {
+    position: absolute;
+    inset: -6px auto -6px 0;
+    width: 200%;
+    max-width: none;
+    height: calc(100% + 12px);
+    will-change: transform;
+  }
+  .cta-wave__back {
+    fill: var(--sl-wave-back);
+  }
+  .cta-wave__fill {
+    fill: var(--sl-wave-mid-start);
+  }
+  .cta-wave__ridge {
+    stroke: var(--sl-wave-ridge);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+  }
+  .cta-copy,
+  .cta-shark {
+    position: relative;
+    z-index: 1;
+  }
+  @media (min-width: 960px) {
+    .cta-inner {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: var(--mk-space-10);
+    }
+  }
+  .cta-copy {
+    display: grid;
+    gap: var(--mk-space-5);
+    justify-items: start;
+    min-width: 0;
+  }
+  .cta-cmd {
+    display: grid;
+    gap: var(--mk-space-2);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: var(--mk-space-1);
+    padding: 12px 14px;
+    border-radius: var(--mk-radius-md);
+    background: var(--mk-bg);
+    box-shadow: inset 0 0 0 1px var(--sl-line);
+  }
+  .cta-cmd-label {
+    color: var(--mk-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .cta-cmd-row {
+    display: flex;
+    align-items: center;
+    gap: var(--mk-space-3);
+    min-width: 0;
+  }
+  .cta-cmd-row code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+    color: var(--mk-text);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .cta-cmd-row code::-webkit-scrollbar {
+    display: none;
+  }
+  .cta-copy-btn {
+    flex: none;
+    appearance: none;
+    border: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--mk-surface-3);
+    box-shadow: inset 0 0 0 1px var(--sl-line-strong);
+    color: var(--mk-text);
+    font-family: var(--sl-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cta-copy-btn:hover {
+      background: var(--mk-surface-4);
+      color: var(--mk-accent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mk-accent) 45%, transparent);
+    }
+  }
+  .cta-shark {
+    width: min(100%, 340px);
+    min-width: 0;
+    justify-self: center;
+  }
+  @media (max-width: 959px) {
+    .cta-shark {
+      width: min(72%, 240px);
+      justify-self: start;
+    }
   }
 </style>

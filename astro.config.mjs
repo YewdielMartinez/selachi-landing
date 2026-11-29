@@ -43,6 +43,6 @@ export default defineConfig({
     processor: unified({ rehypePlugins: [rehypeCodeBlocks] }),
   },
   image: { layout: 'constrained' },
-  build: { inlineStylesheets: 'auto' },
+  build: { inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
 });

@@ -1,7 +1,8 @@
 ---
 /**
  * Rendimiento medido. Arriba, tres `stat-card` de motion-kit (cifra de Selachi y su diferencia con
- * Windows Terminal); debajo, la tabla completa con Warp. Sin JS se leen la cifra y la tabla igual.
+ * Windows Terminal); debajo, la tabla completa con Warp y el simulador de arranque en vivo.
+ * Sin JS se leen las cifras y la tabla igual.
  */
 import { BENCH } from '../lib/site';
 
@@ -32,6 +33,7 @@ const groups = (['ram', 'startup', 'cpu'] as const).map((id) => {
   };
 });
 const unitSep = (unit: string) => (unit === '%' ? ' ' : ' ');
+const maxStartup = BENCH.startup.warp;
 ---
 
 <div class="perf">
@@ -41,13 +43,16 @@ const unitSep = (unit: string) => (unit === '%' ? ' ' : ' ');
         <div
           class="mk-stat-card perf-stat"
           data-stat
+          data-stat-id={g.id}
           data-label={g.short}
           data-value={g.selachi}
           data-previous={g.wt}
           data-unit={g.unit}
         >
           <div class="perf-stat-fallback">
-            <span class="perf-stat-label">{g.short}</span>
+            <span class="perf-stat-label" data-i18n={`rendimiento.${g.id}Label`}>
+              {g.short}
+            </span>
             <strong class="perf-stat-value">
               {fmt(g.selachi)}
               {unitSep(g.unit)}
@@ -65,16 +70,22 @@ const unitSep = (unit: string) => (unit === '%' ? ' ' : ' ');
   </div>
 
   <figure class="perf-table-wrap" data-perf aria-labelledby="perf-title">
-    <figcaption id="perf-title">Comparación en la misma máquina. Menos es mejor en las tres medidas.</figcaption>
+    <figcaption id="perf-title" data-i18n="rendimiento.tableCaption">
+      Comparación en la misma máquina. Menos es mejor en las tres medidas.
+    </figcaption>
     <div class="perf-grid">
       {
         groups.map((g) => (
           <table class="perf-table">
-            <caption>{g.label}</caption>
+            <caption data-i18n={`rendimiento.${g.id}Label`}>{g.label}</caption>
             <thead class="sr-only">
               <tr>
-                <th scope="col">Terminal</th>
-                <th scope="col">Valor ({g.unit})</th>
+                <th scope="col" data-i18n="rendimiento.colTerminal">
+                  Terminal
+                </th>
+                <th scope="col">
+                  <span data-i18n="rendimiento.colValue">Valor</span> ({g.unit})
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -102,6 +113,49 @@ const unitSep = (unit: string) => (unit === '%' ? ' ' : ' ');
       }
     </div>
   </figure>
+
+  <div class="race-panel" data-startup-race>
+    <div class="race-head">
+      <div class="race-copy">
+        <h3 class="race-title" data-i18n="race.title">Siente la diferencia en milisegundos</h3>
+        <p class="race-subtitle" data-i18n="race.subtitle">
+          Cada barra corre en tiempo real hasta que aparece la primera ventana.
+        </p>
+      </div>
+      <div class="race-controls">
+        <output class="race-clock" data-race-clock aria-live="off">0 ms</output>
+        <button type="button" class="mk-button mk-button--sm race-btn" data-race-btn>
+          Simular arranque
+        </button>
+      </div>
+    </div>
+
+    <div class="race-lanes">
+      {
+        who.map((w) => {
+          const ms = BENCH.startup[w.key];
+          const isSelachi = w.key === 'selachi';
+          const pct = (ms / maxStartup) * 100;
+          return (
+            <div class:list={['race-lane', isSelachi && 'is-selachi']} data-race-lane={w.key} data-ms={ms}>
+              <span class="race-name">{w.name}</span>
+              <span class="race-track" aria-hidden="true">
+                <span class="race-bar" data-race-bar style={`--w:${pct}%`} />
+                {isSelachi && (
+                  <svg class="race-runner" data-race-runner viewBox="0 0 14 8" width="14" height="8" aria-hidden="true">
+                    <path d="M0 8 C4 8 6.5 3.5 9 0 C10.2 3.5 11.5 6.5 14 8 Z" fill="currentColor" />
+                  </svg>
+                )}
+              </span>
+              <span class="race-status" data-race-status>
+                En espera
+              </span>
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
 </div>
 
 <style>
@@ -243,5 +297,153 @@ const unitSep = (unit: string) => (unit === '%' ? ' ' : ' ');
     :global(.mk-js:not(.mk-failed)) .perf-table-wrap:not(.is-in) .perf-bar {
       transform: scaleX(0);
     }
+  }
+
+  /* ---------- Simulador de arranque ---------- */
+  .race-panel {
+    display: grid;
+    gap: var(--mk-space-5);
+    min-width: 0;
+    padding: clamp(20px, 3vw, 32px);
+    border-radius: var(--mk-radius-lg);
+    background: var(--mk-surface-2);
+    box-shadow: inset 0 0 0 1px var(--sl-line);
+  }
+  .race-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mk-space-3) var(--mk-space-6);
+  }
+  .race-copy {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .race-title {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+  .race-subtitle {
+    color: var(--mk-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .race-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mk-space-3);
+    flex-shrink: 0;
+  }
+  .race-clock {
+    min-width: 6.5ch;
+    color: var(--sl-signal);
+    font-family: var(--sl-mono);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .race-btn {
+    border-radius: 999px;
+    background: var(--mk-surface-3);
+    color: var(--mk-text);
+    box-shadow: inset 0 0 0 1px var(--sl-line-strong);
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      box-shadow 0.18s ease,
+      transform 0.15s ease;
+  }
+  .race-btn:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .race-btn:hover {
+      background: color-mix(in srgb, var(--mk-text) 8%, var(--mk-surface-3));
+      box-shadow: inset 0 0 0 1px var(--sl-signal);
+    }
+  }
+
+  .race-lanes {
+    display: grid;
+    gap: var(--mk-space-4);
+  }
+  .race-lane {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name status'
+      'track track';
+    align-items: center;
+    gap: var(--mk-space-2) var(--mk-space-3);
+    min-width: 0;
+  }
+  @media (min-width: 600px) {
+    .race-lane {
+      grid-template-columns: 9.5rem minmax(0, 1fr) 9.5rem;
+      grid-template-areas: 'name track status';
+      gap: var(--mk-space-4);
+    }
+  }
+  .race-name {
+    grid-area: name;
+    color: var(--mk-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .is-selachi .race-name {
+    color: var(--mk-text);
+    font-weight: 600;
+  }
+  .race-track {
+    grid-area: track;
+    position: relative;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--sl-line);
+    overflow: visible;
+  }
+  .race-bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--w);
+    border-radius: 999px;
+    background: var(--mk-outline);
+    transform-origin: left center;
+    transform: scaleX(var(--race-p, 0));
+    will-change: transform;
+  }
+  .is-selachi .race-bar {
+    background: var(--sl-signal);
+  }
+  .race-runner {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 2px);
+    color: var(--sl-signal);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-7px);
+    will-change: transform, opacity;
+  }
+  .race-status {
+    grid-area: status;
+    color: var(--mk-muted);
+    font-family: var(--sl-mono);
+    font-size: 0.7813rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .is-selachi[data-race-state='done'] .race-status {
+    color: var(--sl-signal);
+    font-weight: 600;
   }
 </style>

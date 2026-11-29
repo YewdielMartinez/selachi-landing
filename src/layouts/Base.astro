@@ -15,12 +15,22 @@ import '@yewdiel21/motion-kit/css/components/fade-content';
 import '@yewdiel21/motion-kit/css/components/stat-card';
 import '@yewdiel21/motion-kit/css/components/branch-nav';
 import '@yewdiel21/motion-kit/css/components/breadcrumb';
+import '@yewdiel21/motion-kit/css/components/command-search';
+import '@yewdiel21/motion-kit/css/components/scroll-island';
+import '@yewdiel21/motion-kit/css/components/image-preview';
+import '@yewdiel21/motion-kit/css/components/toast';
+import '@yewdiel21/motion-kit/css/recipes/tabs';
+import '@yewdiel21/motion-kit/css/recipes/slot-text';
+import '@yewdiel21/motion-kit/css/recipes/weight-hover';
 import '@yewdiel21/motion-kit/css/recipes/stretch-footer';
+import '@yewdiel21/motion-kit/css/recipes/marquee';
+import 'lenis/dist/lenis.css';
 import '../styles/global.css';
 
 import { ClientRouter } from 'astro:transitions';
 import { themeHeadScript } from '@yewdiel21/motion-kit/theme';
 import { MK_HEAD_SCRIPT } from '@yewdiel21/motion-kit/auto';
+import { LANG_HEAD_SCRIPT } from '../lib/i18n';
 import dmSans from '@fontsource-variable/dm-sans/files/dm-sans-latin-opsz-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -65,7 +75,7 @@ const ld = {
 ---
 
 <!doctype html>
-<html lang="es" data-mk-theme="oled" data-mk-mode="system">
+<html lang="es" data-mk-theme="oled" data-mk-mode="system" data-sl-lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -98,13 +108,14 @@ const ld = {
     <meta name="twitter:image" content={og} />
 
     <script is:inline set:html={themeScript} />
+    <script is:inline set:html={LANG_HEAD_SCRIPT} />
     <script is:inline set:html={MK_HEAD_SCRIPT} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd ?? ld)} />
     {/* Navegación del lado del cliente: la cabecera y el árbol de la documentación persisten entre páginas. */}
     <ClientRouter fallback="swap" />
   </head>
   <body>
-    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <a class="skip-link" href="#contenido" data-i18n="skip.link">Saltar al contenido</a>
     <div class="page">
       <Header path={path} />
       <main id="contenido" tabindex="-1">
@@ -113,6 +124,7 @@ const ld = {
     </div>
     <div class="footer-phantom" data-mk-phantom aria-hidden="true"></div>
     <Footer />
+    <div class="mk-toaster" data-site-toaster transition:persist="site-toaster"></div>
     <script>
       import '../scripts/main.ts';
     </script>

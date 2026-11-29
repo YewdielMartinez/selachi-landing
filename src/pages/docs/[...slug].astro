@@ -87,13 +87,20 @@ const jsonLd = {
       <header class="docs-head">
         <nav class="mk-breadcrumb" data-breadcrumb aria-label="Ruta de navegación">
           <ol>
-            <li><a href="/">Inicio</a></li>
-            <li><a href="/docs/instalar/">Documentación</a></li>
+            <li><a href="/" data-i18n="docs.home">Inicio</a></li>
+            <li><a href="/docs/instalar/" data-i18n="docs.docs">Documentación</a></li>
             <li><span aria-current="page">{entry.data.title}</span></li>
           </ol>
         </nav>
+        <div class="docs-eyebrow" aria-hidden="true">
+          <span>DOCS // {String(entry.data.order).padStart(2, '0')}</span>
+          <span class="docs-head-rule" data-docs-rule />
+        </div>
         <h1 class="docs-title">{entry.data.title}</h1>
         <p class="lead">{entry.data.description}</p>
+        <p class="docs-lang-note">
+          Documentation articles are currently written in Spanish; site navigation and UI controls are in English.
+        </p>
       </header>
 
       <div class="prose">
@@ -104,7 +111,7 @@ const jsonLd = {
         {
           prev ? (
             <a href={`/docs/${prev.id}/`} rel="prev" class="pager pager--prev">
-              <span>Anterior</span>
+              <span data-i18n="docs.prev">Anterior</span>
               <b>{prev.data.title}</b>
             </a>
           ) : (
@@ -114,7 +121,7 @@ const jsonLd = {
         {
           next ? (
             <a href={`/docs/${next.id}/`} rel="next" class="pager pager--next">
-              <span>Siguiente</span>
+              <span data-i18n="docs.next">Siguiente</span>
               <b>{next.data.title}</b>
             </a>
           ) : (
@@ -131,7 +138,7 @@ const jsonLd = {
     {
       toc.length > 1 && (
         <aside class="docs-toc" aria-labelledby="toc-title">
-          <p class="docs-toc-title" id="toc-title">
+          <p class="docs-toc-title" id="toc-title" data-i18n="docs.toc">
             En esta página
           </p>
           <ul>
@@ -143,6 +150,9 @@ const jsonLd = {
               </li>
             ))}
           </ul>
+          <button type="button" class="docs-top-btn" data-back-top data-i18n="docs.backTop">
+            Volver arriba ↑
+          </button>
         </aside>
       )
     }
@@ -216,6 +226,62 @@ const jsonLd = {
   .docs-title {
     font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
     line-height: 1.08;
+  }
+  .docs-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--mk-space-3);
+    font-family: var(--sl-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--mk-accent);
+  }
+  .docs-head-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--sl-signal), var(--sl-line));
+    transform-origin: left center;
+  }
+  .docs-top-btn {
+    margin-top: var(--mk-space-5);
+    appearance: none;
+    border: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--mk-surface-2);
+    box-shadow: inset 0 0 0 1px var(--sl-line-strong);
+    color: var(--mk-muted);
+    font-family: var(--sl-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      color 160ms var(--sl-ease-out),
+      background-color 160ms var(--sl-ease-out),
+      transform 140ms var(--sl-ease-out);
+  }
+  .docs-top-btn:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .docs-top-btn:hover {
+      color: var(--mk-accent);
+      background: var(--mk-surface-3);
+    }
+  }
+  .docs-lang-note {
+    display: none;
+    padding: 10px 14px;
+    border-radius: var(--mk-radius-sm);
+    background: var(--mk-surface-2);
+    box-shadow: inset 0 0 0 1px var(--sl-line);
+    color: var(--mk-muted);
+    font-size: 0.875rem;
+  }
+  :global(html[data-sl-lang='en']) .docs-lang-note {
+    display: block;
   }
 
   .docs-pager {

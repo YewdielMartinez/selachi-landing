@@ -1,7 +1,7 @@
-/* Pasos del harness: control segmentado de motion-kit arriba, panel de detalle debajo. */
+/* Pasos del harness: control segmentado, pista de progreso de 6 nodos y panel con tira de control. */
 .flow {
   display: grid;
-  gap: var(--mk-space-6);
+  gap: var(--mk-space-5);
   min-width: 0;
 }
 
@@ -44,12 +44,108 @@
   color: #000;
 }
 
+/* ---------- Pista de progreso de 6 nodos ---------- */
+.flow-track {
+  --flow-node-size: 28px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-inline: 2px;
+}
+@media (min-width: 640px) {
+  .flow-track {
+    --flow-node-size: 32px;
+  }
+}
+
+.flow-track-rail {
+  position: absolute;
+  left: calc(2px + var(--flow-node-size) / 2);
+  right: calc(2px + var(--flow-node-size) / 2);
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: var(--sl-line-strong);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flow-track-beam {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--sl-signal);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.flow-nodes {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.flow-node {
+  display: grid;
+  place-items: center;
+  width: var(--flow-node-size);
+  height: var(--flow-node-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.flow-node:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+
+.flow-node-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mk-surface-2);
+  box-shadow: inset 0 0 0 2px var(--sl-line-strong);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.flow-node[data-done] .flow-node-dot {
+  background: var(--sl-signal);
+  box-shadow: none;
+}
+
+.flow-node[data-active] .flow-node-dot {
+  background: var(--sl-signal);
+  transform: scale(1.25);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sl-signal) 24%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flow-node:hover:not([data-active]) .flow-node-dot {
+    transform: scale(1.18);
+    box-shadow: inset 0 0 0 2px var(--sl-signal);
+  }
+  .flow-node[data-done]:hover .flow-node-dot {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-signal) 20%, transparent);
+  }
+}
+
+/* ---------- Panel y tira de control ---------- */
 .flow-panel {
   display: grid;
   gap: var(--mk-space-6);
   align-items: start;
-  min-height: 21rem; /* reserva el alto del paso más largo: cambiar de pestaña no mueve la página */
-  padding: clamp(20px, 3vw, 32px);
+  min-width: 0;
+  min-height: 24rem; /* reserva el alto del paso más largo: cambiar de pestaña no mueve la página */
+  padding: clamp(18px, 3vw, 32px);
   border-radius: var(--mk-radius-lg);
   background: var(--mk-surface-2);
   box-shadow: inset 0 0 0 1px var(--sl-line);
@@ -61,8 +157,119 @@
 @media (min-width: 960px) {
   .flow-panel {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--mk-space-10);
-    min-height: 17rem;
+    gap: var(--mk-space-6) var(--mk-space-10);
+    min-height: 20rem;
+  }
+}
+
+.flow-controls {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mk-space-3);
+  padding-bottom: var(--mk-space-4);
+  border-bottom: 1px solid var(--sl-line);
+  min-width: 0;
+}
+
+.flow-controls-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mk-space-3);
+  min-width: 0;
+}
+
+.flow-counter {
+  font-family: var(--sl-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--mk-muted);
+}
+
+.flow-meta {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--mk-surface-3);
+  box-shadow: inset 0 0 0 1px var(--sl-line);
+  color: var(--mk-text);
+  font-family: var(--sl-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.flow-controls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mk-space-2);
+}
+
+.flow-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--mk-radius-sm, 8px);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--sl-line);
+  color: var(--mk-muted);
+  font-family: var(--sl-font);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  overflow: hidden;
+  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
+}
+.flow-btn:focus-visible {
+  outline: 2px solid var(--mk-accent);
+  outline-offset: 2px;
+}
+.flow-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.flow-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.flow-btn--walk[aria-pressed='true'] {
+  color: var(--mk-text);
+  background: var(--mk-surface-3);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl-signal) 45%, var(--sl-line));
+}
+
+.flow-walk-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--sl-signal);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flow-btn:hover:not(:disabled) {
+    color: var(--mk-text);
+    background: var(--mk-surface-3);
+    box-shadow: inset 0 0 0 1px var(--sl-line-strong);
   }
 }
 
@@ -108,7 +315,20 @@
 }
 .flow-code {
   min-width: 0;
+  max-width: 100%;
 }
 .flow-code .mk-code-block {
   margin: 0;
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-num,
+  .flow-node-dot,
+  .flow-btn {
+    transition: none;
+  }
+  .flow-btn:active:not(:disabled) {
+    transform: none;
+  }
 }

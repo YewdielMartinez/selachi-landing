@@ -1,0 +1,156 @@
+---
+/**
+ * Oleaje oceánico vivo de 3 capas con periodicidad exacta de 1440 px en un viewBox de 2880 px.
+ * `max-width: none` evita que la regla global `svg { max-width: 100% }` recorte el 200 % de ancho.
+ * Color: capas casi monocromas (gris azulado sobre la superficie del océano) y una sola cresta
+ * fina con un degradado #005EEB -> #00AAFF que se desvanece a lo largo del periodo. Nada saturado.
+ */
+interface Props {
+  from?: 'bg' | 'ocean';
+  to?: 'bg' | 'ocean';
+  flip?: boolean;
+  fin?: boolean;
+}
+
+const { from = 'bg', to = 'ocean', flip = false, fin = false } = Astro.props;
+const uid = `${from}-${to}-${flip ? 'f' : 'n'}-${fin ? 's' : 'p'}`;
+const gradId = `wave-mid-${uid}`;
+const ridgeId = `wave-ridge-${uid}`;
+
+const BACK_PATH = flip
+  ? 'M0,58 C180,58 300,118 480,118 C680,118 820,24 1020,24 C1200,24 1300,58 1440,58 C1620,58 1740,118 1920,118 C2120,118 2260,24 2460,24 C2640,24 2740,58 2880,58 L2880,160 L0,160 Z'
+  : 'M0,62 C180,62 320,22 520,22 C720,22 840,116 1020,116 C1200,116 1300,62 1440,62 C1620,62 1760,22 1960,22 C2160,22 2280,116 2460,116 C2640,116 2740,62 2880,62 L2880,160 L0,160 Z';
+
+const MID_PATH = flip
+  ? 'M0,74 C140,74 220,30 360,30 C500,30 580,112 720,112 C860,112 940,46 1080,46 C1220,46 1300,74 1440,74 C1580,74 1660,30 1800,30 C1940,30 2020,112 2160,112 C2300,112 2380,46 2520,46 C2660,46 2740,74 2880,74 L2880,160 L0,160 Z'
+  : 'M0,72 C140,72 220,108 360,108 C500,108 580,26 720,26 C860,26 940,94 1080,94 C1220,94 1300,72 1440,72 C1580,72 1660,108 1800,108 C1940,108 2020,26 2160,26 C2300,26 2380,94 2520,94 C2660,94 2740,72 2880,72 L2880,160 L0,160 Z';
+
+const FRONT_RIDGE = flip
+  ? 'M0,96 C140,96 220,34 360,34 C500,34 580,122 720,122 C860,122 940,56 1080,56 C1220,56 1300,96 1440,96 C1580,96 1660,34 1800,34 C1940,34 2020,122 2160,122 C2300,122 2380,56 2520,56 C2660,56 2740,96 2880,96'
+  : 'M0,36 C140,36 240,118 360,118 C480,118 600,58 720,58 C840,58 960,98 1080,98 C1200,98 1300,36 1440,36 C1580,36 1680,118 1800,118 C1920,118 2040,58 2160,58 C2280,58 2400,98 2520,98 C2640,98 2740,36 2880,36';
+
+const FRONT_PATH = `${FRONT_RIDGE} L2880,160 L0,160 Z`;
+---
+
+<div
+  class:list={['wave-divider', `wave-from-${from}`, `wave-to-${to}`, flip && 'wave-divider--flip']}
+  data-wave-divider
+  aria-hidden="true"
+>
+  <svg class="wave-svg wave-svg--back" data-wave-layer="back" viewBox="0 0 2880 160" preserveAspectRatio="none" focusable="false">
+    <path class="wave-fill-back" d={BACK_PATH} />
+  </svg>
+  <svg class="wave-svg wave-svg--mid" data-wave-layer="mid" viewBox="0 0 2880 160" preserveAspectRatio="none" focusable="false">
+    <defs>
+      <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" style="stop-color: var(--sl-wave-mid-start)" />
+        <stop offset="100%" style="stop-color: var(--sl-wave-mid-end)" />
+      </linearGradient>
+    </defs>
+    <path d={MID_PATH} fill={`url(#${gradId})`} />
+  </svg>
+  {
+    fin && (
+      <svg class="wave-fin" data-wave-fin viewBox="0 0 36 22" width="36" height="22" focusable="false">
+        <path d="M1 22 C10 22 16 11 22 1 C24.5 10.5 28 18 35 22 Z" class="wave-fin__body" />
+      </svg>
+    )
+  }
+  <svg class="wave-svg wave-svg--front" data-wave-layer="front" viewBox="0 0 2880 160" preserveAspectRatio="none" focusable="false">
+    <defs>
+      {/* Periodo de 1440 unidades: el brillo de la cresta se repite igual en las dos mitades del SVG. */}
+      <linearGradient id={ridgeId} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="2880" y2="0">
+        <stop offset="0" style="stop-color: var(--sl-wave-ridge-a); stop-opacity: 0.15" />
+        <stop offset="0.125" style="stop-color: var(--sl-wave-ridge-b); stop-opacity: 0.95" />
+        <stop offset="0.25" style="stop-color: var(--sl-wave-ridge-a); stop-opacity: 0.35" />
+        <stop offset="0.375" style="stop-color: var(--sl-wave-ridge-b); stop-opacity: 0.7" />
+        <stop offset="0.5" style="stop-color: var(--sl-wave-ridge-a); stop-opacity: 0.15" />
+        <stop offset="0.625" style="stop-color: var(--sl-wave-ridge-b); stop-opacity: 0.95" />
+        <stop offset="0.75" style="stop-color: var(--sl-wave-ridge-a); stop-opacity: 0.35" />
+        <stop offset="0.875" style="stop-color: var(--sl-wave-ridge-b); stop-opacity: 0.7" />
+        <stop offset="1" style="stop-color: var(--sl-wave-ridge-a); stop-opacity: 0.15" />
+      </linearGradient>
+    </defs>
+    <path class="wave-fill-front" d={FRONT_PATH} />
+    <path class="wave-ridge" d={FRONT_RIDGE} fill="none" stroke={`url(#${ridgeId})`} />
+  </svg>
+</div>
+
+<style>
+  .wave-divider {
+    --wave-from: var(--mk-bg);
+    --wave-to: var(--sl-ocean-surface);
+    position: relative;
+    width: 100%;
+    height: clamp(82px, 11vw, 152px);
+    margin-block: -1px;
+    background: var(--wave-from);
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+  .wave-from-bg {
+    --wave-from: var(--mk-bg);
+  }
+  .wave-from-ocean {
+    --wave-from: var(--sl-ocean-surface);
+  }
+  .wave-to-bg {
+    --wave-to: var(--mk-bg);
+  }
+  .wave-to-ocean {
+    --wave-to: var(--sl-ocean-surface);
+  }
+
+  .wave-svg {
+    position: absolute;
+    inset: -10px auto -10px 0;
+    width: 200%;
+    max-width: none;
+    height: calc(100% + 20px);
+    will-change: transform;
+  }
+  .wave-svg--back {
+    z-index: 1;
+  }
+  .wave-svg--mid {
+    z-index: 2;
+  }
+  .wave-svg--front {
+    z-index: 4;
+  }
+
+  .wave-fill-back {
+    fill: var(--sl-wave-back);
+  }
+  .wave-fill-front {
+    fill: var(--wave-to);
+  }
+  .wave-ridge {
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .wave-fin {
+    position: absolute;
+    left: 28%;
+    top: 38%;
+    z-index: 3;
+    color: var(--sl-wave-fin);
+    will-change: transform;
+  }
+  .wave-fin__body {
+    fill: currentColor;
+  }
+
+  @media (max-width: 640px) {
+    .wave-divider {
+      height: clamp(64px, 14vw, 94px);
+    }
+    .wave-fin {
+      width: 28px;
+      height: 17px;
+      top: 40%;
+    }
+  }
+</style>
