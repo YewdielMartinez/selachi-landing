@@ -700,20 +700,25 @@ function mountPage(): Array<() => void> {
   }
 
   // Recetas de texto de motion-kit: Words (titulares), FillText (entradas) y WeightHover (peso variable).
-  const wordsItems = $$<HTMLElement>('[data-words-key]').map((el) => {
-    const key = el.dataset.wordsKey!;
-    if (initialLang !== 'es' && UI_TEXT[initialLang][key] !== undefined) {
-      el.textContent = UI_TEXT[initialLang][key];
-    }
-    const inst: WordsInstance = createWords(el, {
-      by: 'words',
-      trigger: 'scroll',
-      start: 'top 88%',
-      duration: 0.72,
-      stagger: 0.05,
+  // Todas están por debajo de la primera pantalla: se parten (SplitText) en una tarea aparte.
+  const wordsItems: Array<{ el: HTMLElement; key: string; inst: WordsInstance }> = [];
+  later(() => {
+    const lang = getLang();
+    $$<HTMLElement>('[data-words-key]').forEach((el) => {
+      const key = el.dataset.wordsKey!;
+      if (lang !== 'es' && UI_TEXT[lang][key] !== undefined) {
+        el.textContent = UI_TEXT[lang][key];
+      }
+      const inst: WordsInstance = createWords(el, {
+        by: 'words',
+        trigger: 'scroll',
+        start: 'top 88%',
+        duration: 0.72,
+        stagger: 0.05,
+      });
+      keep(inst);
+      wordsItems.push({ el, key, inst });
     });
-    keep(inst);
-    return { el, key, inst };
   });
 
   const fillItems: Array<{ el: HTMLElement; key: string; inst: FillTextInstance | null }> = $$<HTMLElement>('[data-fill-key]').map((el) => ({
@@ -729,7 +734,7 @@ function mountPage(): Array<() => void> {
     item.inst = createFillText(item.el, { from: 0.24, start: 'top 88%', end: 'top 46%' });
   };
   fillItems.forEach((item) => {
-    mountFillItem(item, initialLang);
+    later(() => mountFillItem(item, getLang()));
     cleanups.push(() => {
       item.inst?.destroy();
       item.inst = null;
@@ -751,7 +756,7 @@ function mountPage(): Array<() => void> {
     }
   };
   weightItems.forEach((item) => {
-    mountWeightItem(item, initialLang);
+    later(() => mountWeightItem(item, getLang()));
     cleanups.push(() => {
       item.inst?.destroy();
       item.inst = null;

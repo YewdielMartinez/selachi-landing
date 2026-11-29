@@ -27,3 +27,6 @@ desktop.ini
 
 # Capturas de revisión (se regeneran con npm run shots)
 screenshots/
+
+# Notas internas (análisis de referencias; no se publican)
+docs-internal/

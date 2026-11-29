@@ -19,6 +19,7 @@ Con `npm run preview` en marcha:
 ```sh
 npm run shots      # capturas de home y docs (1440 y 390 px, claro y oscuro) en screenshots/
 npm run test:nav   # navegación de la documentación sin recarga (Playwright)
+npm run test:text  # ningún texto roto letra a letra ni scroll horizontal (1440–360 px, claro y oscuro)
 npm run og         # regenera public/og.png
 ```
 
@@ -44,8 +45,9 @@ SITE_URL=https://tu-dominio npm run build
 
 - **Tema**: el tema `oled` de motion-kit: negro puro en oscuro y blanco puro en claro. Por defecto sigue al sistema; el interruptor de la cabecera guarda la elección (`localStorage`, clave `selachi-theme`).
 - **Acentos**: `#00AAFF` para señales (indicadores, barras, foco en oscuro) y `#005EEB` para la acción principal.
-- **Tipografía**: DM Sans para todo y Geist Mono solo para código, ambas auto-hospedadas con Fontsource.
-- **Movimiento**: componentes y recetas GSAP de motion-kit; todo respeta `prefers-reduced-motion`.
+- **Tipografía**: DM Sans para todo (también la marca «Selachi») y Geist Mono para código y etiquetas, ambas auto-hospedadas con Fontsource.
+- **Movimiento**: componentes y recetas GSAP de motion-kit; scroll suave con [Lenis](https://github.com/darkroomengineering/lenis) (solo con ratón/trackpad, cargado aparte). Todo respeta `prefers-reduced-motion`.
+- **Tiburón y oleaje**: las barras del tiburón mezclan su gris con un acento que va de `#005EEB` (cola) a `#00AAFF` (cabeza), con una ola de color que lo recorre y reacciona al cursor y al scroll; las olas entre secciones son capas casi monocromas con una sola cresta en degradado.
 - **Navegación**: `<ClientRouter />` de Astro. La cabecera, el menú móvil y el árbol de la documentación persisten entre páginas, así que el indicador del árbol se mueve a la página nueva sin recargar.
 
 ## Licencia
