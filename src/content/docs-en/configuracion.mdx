@@ -1,0 +1,148 @@
+---
+title: Configuration
+description: "Selachi's config.toml file, with hot reload: appearance, terminal, agents, git, delegation, privacy and layout."
+order: 5
+---
+
+import Callout from '../../components/Callout.astro';
+
+You configure Selachi from **Settings** (<kbd>Ctrl</kbd> <kbd>,</kbd>) or by editing `%APPDATA%\Selachi\config.toml` by hand. The app creates the file at startup, watches it and **hot-reloads the changes**. If the file has an error, it keeps the last valid configuration and shows you the error. Unknown keys are preserved, and deleting a line restores its default value.
+
+<Callout title="Per-user data">
+  The data folder can be changed with the `SELACHI_DATA_DIR` environment variable (by default, `%APPDATA%\Selachi`). Selachi never stores what the terminal printed: neither the scrollback nor the environment variables.
+</Callout>
+
+## Appearance
+
+```toml
+[appearance]
+mode = "dark"          # "dark" | "light" | "oled" | "system"
+accent = "#00AAFF"     # #RRGGBB
+ui_font = "DM Sans"
+mono_font = "Geist Mono"
+mono_size = 13.0
+line_height = 1.3
+
+[appearance.translucency]
+sidebar = 1.0          # 0.0 (transparent) .. 1.0 (opaque)
+main = 1.0
+blur = false           # Windows acrylic
+```
+
+When you pick another accent, the action buttons are derived from it automatically to keep a readable contrast.
+
+## Terminal
+
+```toml
+[terminal]
+default_profile = ""   # empty = autodetect (pwsh > powershell > cmd)
+scrollback = 10000     # in memory only
+cursor_style = "block" # "block" | "bar" | "underline"
+copy_on_select = false
+paste_ctrl_v = true
+
+[terminal.completion]
+tab = "smart"          # "smart" | "complete" | "menu" | "native"
+prediction = "history" # "history" | "history_and_plugin" | "off" | "native"
+prediction_view = "inline"
+accept_word_key = "Ctrl+RightArrow"
+```
+
+For more shells, define profiles:
+
+```toml
+[[profiles]]
+name = "Dev"
+program = "pwsh.exe"
+args = ["-NoLogo"]
+cwd = "C:\\Users\\me\\code"
+[profiles.env]
+RUST_LOG = "info"
+```
+
+## Agents, git and updates
+
+```toml
+[agents]
+usage_week_start = "monday"
+show_estimates = true
+permission_default = "ask"        # "ask" | "accept_edits" | "read_only" | "full"
+claude_statusline_hook = false    # opt-in: exact context and cost from Claude Code
+oauth_usage_endpoint = false      # experimental and off: no network calls to your account unless you enable it
+
+[git]
+confirm_sensitive = true          # destructive operations always ask for confirmation
+external_editor = ""              # e.g. "code -g"
+worktrees = "beside"              # "beside" | "inside" | a path
+pr_status = true                  # needs `gh` with a session
+
+[updates]
+check = true                      # HTTPS against GitHub Releases; false = no network access
+channel = "stable"
+install = "now"                   # "now" | "on_exit"
+```
+
+## Delegation
+
+```toml
+[delegation]
+enabled = true
+allowed_agents = []               # empty = all
+max_permission = "accept_edits"   # "read_only" | "ask" | "accept_edits"; never full
+max_concurrent = 3
+max_depth = 1
+timeout_secs = 900
+daily_token_budget = 2000000      # 0 = no limit
+weekly_usage_threshold_percent = 90.0
+approval_timeout_secs = 120
+approvals = "ask"                 # "ask" | "allowlist" | "auto"
+extra_agents = []                 # e.g. ["aider", "goose"]: the map marks them as external
+
+[agent_profiles]
+enabled = true
+project_profiles = true           # turn it off in repositories you don't trust
+max_context_kb = 200
+```
+
+See [Agents and delegation](/docs/agentes-y-delegacion/) for what each limit means.
+
+## Privacy when copying
+
+```toml
+[chat]
+redact_copy_commands = true       # hides secrets when copying command output
+redact_copy_text = false
+```
+
+When you copy, Selachi warns you with "includes N hidden secrets".
+
+## Retention
+
+```toml
+[retention]
+history_days = 90
+usage_raw_days = 30
+history_max_rows = 500000
+```
+
+With `0` in `history_days` or `usage_raw_days`, the data is kept forever. Daily usage totals are always kept.
+
+## Layout
+
+```toml
+[layout]
+preset = "espacios_unificados"    # "terminal" | "espacios" | "orquestador" | "chat" | "zen" | your preset
+
+[layout.overrides]
+# tabs_position = "top"           # "top" | "sidebar" | "hidden"
+# right_panel = "none"            # "git" | "context" | "procs" | "viewer" | "none"
+# bottom_bar = "compact"          # "compact" | "full" | "hidden"
+# splits = "single"               # "single" | "two_vertical" | "two_horizontal" | "one_and_two_stacked" | "grid2x2"
+# density = "comfortable"         # "compact" | "comfortable"
+```
+
+You can set a different layout per project with `[[layout.project_overrides]]`, and save your own presets with `[[layout.custom_presets]]` or from the layout panel. Impossible combinations are corrected automatically and Selachi tells you.
+
+## Shortcuts
+
+Differences from the default values go in `[keybindings]`; see [Shortcuts](/docs/atajos/).

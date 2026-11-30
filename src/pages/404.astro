@@ -1,13 +1,20 @@
 ---
 import Base from '../layouts/Base.astro';
+import L from '../components/L.astro';
 ---
 
-<Base title="Página no encontrada · Selachi" description="La página que buscas no existe." path="/404/" noindex>
+<Base
+  title="Página no encontrada · Selachi"
+  description="La página que buscas no existe."
+  titleEn="Page not found · Selachi"
+  descriptionEn="The page you are looking for does not exist."
+  path="/404/"
+  noindex
+>
   <section class="container nf">
-    
-    <h1 class="h-display">Aquí no hay nada.</h1>
-    <p class="lead">La página no existe o cambió de sitio.</p>
-    <p><a class="mk-button mk-button--primary mk-button--lg btn-action" href="/">Volver al inicio</a></p>
+    <h1 class="h-display"><L es="Aquí no hay nada." en="Nothing here." /></h1>
+    <p class="lead"><L es="La página no existe o cambió de sitio." en="The page doesn't exist or has moved." /></p>
+    <p><a class="mk-button mk-button--primary mk-button--lg btn-action" href="/"><L es="Volver al inicio" en="Back to home" /></a></p>
   </section>
 </Base>
 

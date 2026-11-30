@@ -45,20 +45,23 @@ interface Props {
   noindex?: boolean;
   /** JSON-LD adicional */
   jsonLd?: Record<string, unknown>;
+  /** Título y descripción en inglés (se aplican sin recargar al cambiar de idioma). */
+  titleEn?: string;
+  descriptionEn?: string;
 }
 
-const { title, description, path = Astro.url.pathname, ogImage = '/og.png', type = 'website', noindex = false, jsonLd } = Astro.props;
+const { title, description, path = Astro.url.pathname, ogImage = '/og.png', type = 'website', noindex = false, jsonLd, titleEn, descriptionEn } = Astro.props;
 const canonical = new URL(path, Astro.site).href;
 const og = new URL(ogImage, Astro.site).href;
 
 /*
  * Tema: paleta `oled` de motion-kit (negro puro en oscuro, blanco puro en claro).
- * themeHeadScript aplica la elección guardada antes del primer pintado. Si no hay elección, el modo
- * "system" se resuelve aquí a claro/oscuro explícito (y sigue al sistema mientras el usuario no elija),
- * para que los componentes del kit y el CSS del sitio lean siempre un modo concreto.
+ * themeHeadScript aplica la elección guardada antes del primer pintado. Sin elección, la primera visita
+ * es CLARA (blanco puro). Si una elección guardada antigua es "system", se resuelve aquí a claro/oscuro
+ * explícito y sigue al sistema, para que el kit y el CSS del sitio lean siempre un modo concreto.
  */
 const themeScript =
-  themeHeadScript({ storageKey: 'selachi-theme', default: 'oled', mode: 'system' }) +
+  themeHeadScript({ storageKey: 'selachi-theme', default: 'oled', mode: 'light' }) +
   `(function(){var r=document.documentElement;r.setAttribute('data-mk-theme','oled');var q=matchMedia('(prefers-color-scheme: dark)');var set=function(){if(r.getAttribute('data-mk-mode')==='system'||r.hasAttribute('data-sl-auto')){r.setAttribute('data-sl-auto','');r.setAttribute('data-mk-mode',q.matches?'dark':'light')}};set();q.addEventListener&&q.addEventListener('change',set)})();`;
 
 const ld = {
@@ -75,15 +78,19 @@ const ld = {
 ---
 
 <!doctype html>
-<html lang="es" data-mk-theme="oled" data-mk-mode="system" data-sl-lang="es">
+<html lang="es" data-mk-theme="oled" data-mk-mode="light" data-sl-lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {titleEn && <meta name="sl:title-es" content={title} />}
+    {titleEn && <meta name="sl:title-en" content={titleEn} />}
+    {descriptionEn && <meta name="sl:desc-es" content={description} />}
+    {descriptionEn && <meta name="sl:desc-en" content={descriptionEn} />}
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 

@@ -9,7 +9,12 @@ export type Lang = 'es' | 'en';
 export const LANG_STORAGE_KEY = 'selachi-lang';
 
 /** Script inline para <head>: aplica el idioma guardado antes del primer pintado. */
-export const LANG_HEAD_SCRIPT = `(function(){try{var k='${LANG_STORAGE_KEY}',l=localStorage.getItem(k);if(l!=='es'&&l!=='en'){l='es';}var r=document.documentElement;r.lang=l;r.setAttribute('data-sl-lang',l);}catch(e){document.documentElement.setAttribute('data-sl-lang','es');}})();`;
+/**
+ * Idioma antes del primer pintado: `data-sl-lang` en <html> (el CSS muestra solo los textos de ese idioma)
+ * y, en inglés, el título y la descripción de la página desde sus <meta name="sl:*-en">. Mientras el
+ * script principal traduce los textos con `data-i18n`, `data-sl-pending` los oculta (máximo 2,5 s).
+ */
+export const LANG_HEAD_SCRIPT = `(function(){var r=document.documentElement,l='es';try{l=localStorage.getItem('${LANG_STORAGE_KEY}');}catch(e){}if(l!=='en'){l='es';}r.lang=l;r.setAttribute('data-sl-lang',l);if(l==='en'){r.setAttribute('data-sl-pending','');setTimeout(function(){r.removeAttribute('data-sl-pending')},2500);var t=document.querySelector('meta[name="sl:title-en"]');if(t)document.title=t.content;var d=document.querySelector('meta[name="sl:desc-en"]'),m=document.querySelector('meta[name="description"]');if(d&&m)m.content=d.content;}})();`;
 
 export interface HarnessStep {
   id: string;
@@ -179,6 +184,7 @@ export const UI_TEXT: Record<Lang, Record<string, string>> = {
     'docs.toc': 'En esta página',
     'docs.label': 'Documentación',
     'docs.breadcrumb': 'Ruta de navegación',
+    'docs.pager': 'Anterior y siguiente',
     'docs.backTop': 'Volver arriba ↑',
     'ascii.hint': 'Mueve el cursor o pulsa sobre el tiburón',
     'ascii.top': 'Volver arriba ↑',
@@ -339,6 +345,7 @@ export const UI_TEXT: Record<Lang, Record<string, string>> = {
     'docs.toc': 'On this page',
     'docs.label': 'Documentation',
     'docs.breadcrumb': 'Breadcrumb',
+    'docs.pager': 'Previous and next',
     'docs.backTop': 'Back to top ↑',
     'ascii.hint': 'Move pointer or click across the shark',
     'ascii.top': 'Back to top ↑',
@@ -680,6 +687,19 @@ export const PERF_I18N: Record<
   },
 };
 
+/**
+ * Título y descripción de páginas que no son la home (docs, 404): vienen de
+ * <meta name="sl:title-es|sl:title-en"> y <meta name="sl:desc-es|sl:desc-en"> en el documento dado.
+ */
+export function applyDocMeta(lang: Lang, doc: Document = document): void {
+  const pick = (name: string) => doc.querySelector<HTMLMetaElement>(`meta[name="${name}-${lang}"]`)?.content;
+  const title = pick('sl:title');
+  if (title) doc.title = title;
+  const desc = pick('sl:desc');
+  const meta = doc.querySelector<HTMLMetaElement>('meta[name="description"]');
+  if (desc && meta) meta.content = desc;
+}
+
 export function getLang(): Lang {
   if (typeof document === 'undefined') return 'es';
   return document.documentElement.getAttribute('data-sl-lang') === 'en' ? 'en' : 'es';
@@ -739,7 +759,7 @@ export function applyDomTranslations(lang: Lang, scope: ParentNode = document): 
     }
   });
 
-  if (typeof location !== 'undefined' && (location.pathname === '/' || location.pathname === '/index.html')) {
+  if (scope === document && typeof location !== 'undefined' && (location.pathname === '/' || location.pathname === '/index.html')) {
     document.title = dict['meta.title'];
     const metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (metaDesc) metaDesc.content = dict['meta.description'];

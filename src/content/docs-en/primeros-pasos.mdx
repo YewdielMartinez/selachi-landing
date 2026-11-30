@@ -1,0 +1,61 @@
+---
+title: Getting started
+description: "The first-run wizard, opening terminals and chats, the command palette and the usage, git and process panels."
+order: 2
+---
+
+import Callout from '../../components/Callout.astro';
+
+## First run
+
+The first time, Selachi walks you through a short wizard: **Welcome**, **Agents**, **Projects**, **Appearance**, **Terminal** and **Done**. You can skip it and change everything later in Settings.
+
+- **Agents.** Detects the installed CLIs (Claude Code, Codex, OpenCode, Gemini, Antigravity) and whether they are signed in. Selachi uses each CLI's own session: **it does not ask for API keys or store credentials**.
+- **Projects.** Looks for repositories on your disk to add them to the sidebar.
+- **Appearance.** Theme (System, Dark, Light or OLED), accent color and the initial layout.
+- **Terminal.** Font size and basic behavior.
+
+## Terminal and chat
+
+Selachi has two kinds of tab that share projects, git, usage and the viewer:
+
+- **Terminal**: a real shell (PowerShell, cmd, Git Bash or WSL, depending on what you have) on top of ConPTY.
+- **Chat**: conversations with an agent as threads. Tool calls are grouped into a line that expands, commands show their time and status, and you can pick the permission, model and effort from the composer.
+
+<kbd>Ctrl</kbd> <kbd>N</kbd> opens a new tab (terminal or chat) and <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>N</kbd> opens a terminal directly.
+
+A chat's permission starts at "Ask" (`ask`). Every action the agent wants to run shows up in the thread itself for you to approve.
+
+## Command palette
+
+<kbd>Ctrl</kbd> <kbd>K</kbd> opens a palette with actions, tabs, projects, command history, git actions and layout presets. Sensitive git operations are marked "requires confirmation".
+
+## Panels
+
+The panel buttons are on the right of the title bar.
+
+| Panel | What it shows |
+|---|---|
+| **Git** | Branch, ahead/behind, changes, stage, commit, history, checkpoints, worktrees and the PR and CI status (with `gh`) |
+| **Files** | Folder tree and a read-only viewer: code, diff, Markdown, JSON/TOML and images |
+| **Processes** | Processes grouped by agent and tab, with ports, RAM, CPU and orphans |
+| **Usage** | Tokens and cost per session, day and week, per branch, limits and forecast |
+| **Review** | A worktree's changes with line notes you can send back to the agent |
+| **Attention** | Agents waiting for an answer or an approval |
+| **Subagent map** | The delegation tree (see [Agents and delegation](/docs/agentes-y-delegacion/)) |
+
+<Callout title="Usage numbers are local">
+  Usage is read from the logs the agents already keep on your machine. Every figure shows its source ("official · 2 min ago" or "estimated"); if a value is not available, Selachi says so instead of showing a fake zero. Cost is always labeled as estimated.
+</Callout>
+
+## Layouts
+
+<kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>L</kbd> opens the layout panel. The presets are **Terminal**, **Spaces**, **Orchestrator**, **Chat** and **Zen**; new installs get a glass sidebar with your spaces (projects and worktrees) and their nested tabs. Everything applies instantly and can be tuned: tab position, sidebar, right panel, bottom bar, splits, density and translucency.
+
+## Tab completion in PowerShell
+
+Selachi configures PSReadLine when it opens the shell, without touching your profile. In the default mode (`smart`), <kbd>Tab</kbd> accepts the grey suggestion if there is one and otherwise opens the completion menu. You change it in the `[terminal.completion]` section of the [configuration](/docs/configuracion/).
+
+## Language plugins
+
+The base version highlights JSON, TOML, CSS, HTML and Markdown. For other languages (C#, Rust, TypeScript, Python, PowerShell…), install the plugin from Settings → Plugins; each one is downloaded and verified against a hash before it is used.

@@ -1,22 +1,31 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import L from '../../components/L.astro';
 import { DOC_GROUPS, REPO_URL } from '../../lib/site';
 
 export async function getStaticPaths() {
   const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+  const docsEn = await getCollection('docsEn');
   return docs.map((entry, i) => ({
     params: { slug: entry.id },
-    props: { entry, prev: docs[i - 1], next: docs[i + 1], docs },
+    props: { entry, prev: docs[i - 1], next: docs[i + 1], docs, docsEn },
   }));
 }
 
-const { entry, prev, next, docs } = Astro.props;
+const { entry, prev, next, docs, docsEn } = Astro.props;
+/** Versión inglesa de una página; si faltara, se muestra la española. */
+const en = (id: string) => docsEn.find((d) => d.id === id) ?? docs.find((d) => d.id === id)!;
+const entryEn = en(entry.id);
 const { Content, headings } = await render(entry);
+const { Content: ContentEn, headings: headingsEn } = await render(entryEn);
 const path = `/docs/${entry.id}/`;
 const toc = headings.filter((h) => h.depth === 2);
+const tocEn = headingsEn.filter((h) => h.depth === 2);
+const GROUP_EN: Record<string, string> = { Empezar: 'Get started', 'Guías': 'Guides' };
 const groups = DOC_GROUPS.map((g) => ({
   label: g.label,
+  labelEn: GROUP_EN[g.label] ?? g.label,
   docs: g.ids.map((id) => docs.find((d) => d.id === id)).filter((d) => d !== undefined),
 }));
 const jsonLd = {
@@ -28,26 +37,34 @@ const jsonLd = {
 };
 ---
 
-<Base title={`${entry.data.title} · Documentación de Selachi`} description={entry.data.description} path={path} type="article" jsonLd={jsonLd}>
+<Base
+  title={`${entry.data.title} · Documentación de Selachi`}
+  description={entry.data.description}
+  titleEn={`${entryEn.data.title} · Selachi documentation`}
+  descriptionEn={entryEn.data.description}
+  path={path}
+  type="article"
+  jsonLd={jsonLd}
+>
   <div class="container docs">
     {/* Móvil: el mismo árbol dentro de un <details> (animado con createDetails del kit). */}
     <details class="docs-nav-m" data-docs-details>
       <summary>
-        <span class="docs-nav-m-label">Documentación</span>
-        <b>{entry.data.title}</b>
+        <span class="docs-nav-m-label"><L es="Documentación" en="Documentation" /></span>
+        <b><L es={entry.data.title} en={entryEn.data.title} /></b>
       </summary>
       <div class="docs-nav-m-body">
-        <nav class="mk-branch-nav" data-branch-nav aria-label="Documentación">
+        <nav class="mk-branch-nav" data-branch-nav aria-label="Documentación" data-i18n-attr="aria-label:docs.docs">
           <ul>
             {
               groups.map((g) => (
                 <li data-open>
-                  <span>{g.label}</span>
+                  <span><L es={g.label} en={g.labelEn} /></span>
                   <ul>
                     {g.docs.map((d) => (
                       <li>
                         <a href={`/docs/${d.id}/`} aria-current={d.id === entry.id ? 'page' : undefined}>
-                          {d.data.title}
+                          <L es={d.data.title} en={en(d.id).data.title} />
                         </a>
                       </li>
                     ))}
@@ -61,17 +78,17 @@ const jsonLd = {
     </details>
 
     <aside class="docs-side" transition:persist="docs-side">
-      <nav class="mk-branch-nav" data-branch-nav aria-label="Documentación">
+      <nav class="mk-branch-nav" data-branch-nav aria-label="Documentación" data-i18n-attr="aria-label:docs.docs">
         <ul>
           {
             groups.map((g) => (
               <li data-open>
-                <span>{g.label}</span>
+                <span><L es={g.label} en={g.labelEn} /></span>
                 <ul>
                   {g.docs.map((d) => (
                     <li>
                       <a href={`/docs/${d.id}/`} aria-current={d.id === entry.id ? 'page' : undefined}>
-                        {d.data.title}
+                        <L es={d.data.title} en={en(d.id).data.title} />
                       </a>
                     </li>
                   ))}
@@ -85,33 +102,33 @@ const jsonLd = {
 
     <article class="docs-main">
       <header class="docs-head">
-        <nav class="mk-breadcrumb" data-breadcrumb aria-label="Ruta de navegación">
+        <nav class="mk-breadcrumb" data-breadcrumb aria-label="Ruta de navegación" data-i18n-attr="aria-label:docs.breadcrumb">
           <ol>
-            <li><a href="/" data-i18n="docs.home">Inicio</a></li>
-            <li><a href="/docs/instalar/" data-i18n="docs.docs">Documentación</a></li>
-            <li><span aria-current="page">{entry.data.title}</span></li>
+            <li><a href="/"><L es="Inicio" en="Home" /></a></li>
+            <li><a href="/docs/instalar/"><L es="Documentación" en="Documentation" /></a></li>
+            <li><span aria-current="page"><L es={entry.data.title} en={entryEn.data.title} /></span></li>
           </ol>
         </nav>
         <div class="docs-eyebrow" aria-hidden="true">
           <span class="docs-head-rule" data-docs-rule />
         </div>
-        <h1 class="docs-title">{entry.data.title}</h1>
-        <p class="lead">{entry.data.description}</p>
-        <p class="docs-lang-note">
-          Documentation articles are currently written in Spanish; site navigation and UI controls are in English.
-        </p>
+        <h1 class="docs-title"><L es={entry.data.title} en={entryEn.data.title} /></h1>
+        <p class="lead"><L es={entry.data.description} en={entryEn.data.description} /></p>
       </header>
 
-      <div class="prose">
+      <div class="prose" data-lang="es">
         <Content />
       </div>
+      <div class="prose" data-lang="en" lang="en">
+        <ContentEn />
+      </div>
 
-      <nav class="docs-pager" aria-label="Siguiente y anterior">
+      <nav class="docs-pager" aria-label="Siguiente y anterior" data-i18n-attr="aria-label:docs.pager">
         {
           prev ? (
             <a href={`/docs/${prev.id}/`} rel="prev" class="pager pager--prev">
-              <span data-i18n="docs.prev">Anterior</span>
-              <b>{prev.data.title}</b>
+              <span><L es="Anterior" en="Previous" /></span>
+              <b><L es={prev.data.title} en={en(prev.id).data.title} /></b>
             </a>
           ) : (
             <span />
@@ -120,8 +137,8 @@ const jsonLd = {
         {
           next ? (
             <a href={`/docs/${next.id}/`} rel="next" class="pager pager--next">
-              <span data-i18n="docs.next">Siguiente</span>
-              <b>{next.data.title}</b>
+              <span><L es="Siguiente" en="Next" /></span>
+              <b><L es={next.data.title} en={en(next.id).data.title} /></b>
             </a>
           ) : (
             <span />
@@ -130,17 +147,18 @@ const jsonLd = {
       </nav>
 
       <p class="docs-edit muted">
-        ¿Algo no coincide con tu versión? <a href={`${REPO_URL}/issues`}>Abre un issue</a>.
+        <span data-lang="es">¿Algo no coincide con tu versión? <a href={`${REPO_URL}/issues`}>Abre un issue</a>.</span>
+        <span data-lang="en" lang="en">Something doesn't match your version? <a href={`${REPO_URL}/issues`}>Open an issue</a>.</span>
       </p>
     </article>
 
     {
       toc.length > 1 && (
         <aside class="docs-toc" aria-labelledby="toc-title">
-          <p class="docs-toc-title" id="toc-title" data-i18n="docs.toc">
-            En esta página
+          <p class="docs-toc-title" id="toc-title">
+            <L es="En esta página" en="On this page" />
           </p>
-          <ul>
+          <ul data-lang="es">
             {toc.map((h) => (
               <li>
                 <a href={`#${h.slug}`} data-toc-link>
@@ -149,8 +167,17 @@ const jsonLd = {
               </li>
             ))}
           </ul>
-          <button type="button" class="docs-top-btn" data-back-top data-i18n="docs.backTop">
-            Volver arriba ↑
+          <ul data-lang="en" lang="en">
+            {tocEn.map((h) => (
+              <li>
+                <a href={`#${h.slug}`} data-toc-link>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <button type="button" class="docs-top-btn" data-back-top>
+            <L es="Volver arriba ↑" en="Back to top ↑" />
           </button>
         </aside>
       )
@@ -269,18 +296,6 @@ const jsonLd = {
       color: var(--mk-accent);
       background: var(--mk-surface-3);
     }
-  }
-  .docs-lang-note {
-    display: none;
-    padding: 10px 14px;
-    border-radius: var(--mk-radius-sm);
-    background: var(--mk-surface-2);
-    box-shadow: inset 0 0 0 1px var(--sl-line);
-    color: var(--mk-muted);
-    font-size: 0.875rem;
-  }
-  :global(html[data-sl-lang='en']) .docs-lang-note {
-    display: block;
   }
 
   .docs-pager {

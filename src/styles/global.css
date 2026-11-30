@@ -89,6 +89,19 @@ html[data-mk-theme][data-mk-mode='light'] {
   --sl-wave-fin: #8a96a8;
 }
 
+/* ---------- Idioma ----------
+   Las páginas de documentación (y el 404) llevan su texto en los dos idiomas; se ve solo el de
+   html[data-sl-lang], que el script del <head> fija antes del primer pintado. */
+html[data-sl-lang='en'] [data-lang='es'],
+html:not([data-sl-lang='en']) [data-lang='en'] {
+  display: none !important;
+}
+/* En inglés, los textos que traduce el script (data-i18n) esperan ocultos a que se traduzcan. */
+html[data-sl-pending] [data-i18n],
+html[data-sl-pending] [data-i18n-html] {
+  visibility: hidden;
+}
+
 /* ---------- Base ---------- */
 *,
 *::before,
@@ -1018,4 +1031,13 @@ html[data-mk-mode='light'] [data-mk-scroll-island] [data-mk-island-percent] {
   .cta-copy-btn:active {
     transform: none;
   }
+}
+
+/* ---------- Contraste en claro (tema por defecto) ----------
+   Comentarios del código y el reloj de la carrera de arranque: ≥ 4,5:1 sobre sus fondos claros. */
+html[data-mk-mode='light'] :is(.mk-code-block, mk-code-block) [data-mk-token='comment'] {
+  color: #5f6470;
+}
+html[data-mk-mode='light'] .race-clock {
+  color: var(--sl-action) !important;
 }

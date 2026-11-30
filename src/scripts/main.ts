@@ -43,6 +43,7 @@ import {
   ScrollTrigger,
   toast,
   type BranchNavInstance,
+  type BranchNavItem,
   type CommandItem,
   type CommandSearchInstance,
   type FillTextInstance,
@@ -57,6 +58,7 @@ import { mountBrandShark, mountCtaShark, mountHeroShark } from './shark-engine';
 import { mountAsciiShark } from './ascii-shark';
 import { mountSmoothScroll, refreshSmoothScroll, smoothScrollTo } from './smooth-scroll';
 import {
+  applyDocMeta,
   applyDomTranslations,
   getLang,
   onLangChange,
@@ -91,6 +93,13 @@ document.addEventListener('astro:before-swap', (e) => {
     else next.setAttribute(name, value);
   }
   next.className = root.className;
+  // El documento nuevo entra ya traducido (textos data-i18n, título y descripción): sin parpadeo.
+  const lang = getLang();
+  if (lang === 'en') {
+    const newDoc = (e as Event & { newDocument: Document }).newDocument;
+    applyDomTranslations(lang, newDoc);
+    applyDocMeta(lang, newDoc);
+  }
 });
 
 /* ---------- Paleta de comandos (items bilingües) ---------- */
@@ -138,7 +147,57 @@ function getCommandItems(lang: Lang): CommandItem[] {
 }
 
 /* ---------- Piezas persistentes: se montan una vez ---------- */
-const branchNavs = new WeakMap<HTMLElement, BranchNavInstance>();
+const branchNavs = new Map<HTMLElement, BranchNavInstance>();
+/** Etiquetas del árbol en los dos idiomas, leídas una vez del marcado (cada texto lleva <L es en>). */
+const branchItems = new WeakMap<HTMLElement, Record<Lang, BranchNavItem[]>>();
+
+function readBranchItems(el: HTMLElement): Record<Lang, BranchNavItem[]> {
+  const textIn = (node: Element | null, lang: Lang) =>
+    (node?.querySelector(`[data-lang="${lang}"]`)?.textContent ?? node?.textContent ?? '').trim();
+  const build = (lang: Lang): BranchNavItem[] =>
+    $$<HTMLLIElement>(':scope > ul > li', el).map((li) => ({
+      label: textIn(li.querySelector(':scope > span'), lang),
+      children: $$<HTMLAnchorElement>(':scope > ul > li > a', li).map((a) => ({
+        value: a.getAttribute('href') ?? '',
+        href: a.getAttribute('href') ?? undefined,
+        label: textIn(a, lang),
+      })),
+    }));
+  return { es: build('es'), en: build('en') };
+}
+
+function mountBranchNav(el: HTMLElement, path: string): BranchNavInstance {
+  let items = branchItems.get(el);
+  if (!items) {
+    items = readBranchItems(el);
+    branchItems.set(el, items);
+  }
+  const lang = getLang();
+  // Con `items` el kit no oculta el marcado original: se oculta aquí (queda como respaldo sin JS).
+  const source = el.querySelector<HTMLElement>(':scope > ul');
+  if (source) source.hidden = true;
+  return createBranchNav(el, {
+    items: items[lang],
+    defaultOpen: items[lang].map((_, i) => i),
+    label: UI_TEXT[lang]['docs.label'],
+    rowHeight: 36,
+    fontSize: 14,
+    defaultActive: path,
+  });
+}
+
+// Al cambiar de idioma, el árbol (también el persistente) se vuelve a montar con las etiquetas nuevas.
+onLangChange(() => {
+  branchNavs.forEach((nav, el) => {
+    const active = nav.active || here();
+    nav.destroy();
+    if (!el.isConnected) {
+      branchNavs.delete(el);
+      return;
+    }
+    branchNavs.set(el, mountBranchNav(el, active));
+  });
+});
 let commandPalette: CommandSearchInstance | null = null;
 let persistentLangBound = false;
 
@@ -319,11 +378,11 @@ function syncBranchNavs(cleanups: Array<() => void>) {
       if (existing.active !== path) existing.select(path);
       return;
     }
-    const nav = createBranchNav(el, { label: UI_TEXT[getLang()]['docs.label'], rowHeight: 36, fontSize: 14, defaultActive: path });
+    const nav = mountBranchNav(el, path);
     branchNavs.set(el, nav);
     if (!el.closest('[data-astro-transition-persist]')) {
       cleanups.push(() => {
-        nav.destroy();
+        branchNavs.get(el)?.destroy();
         branchNavs.delete(el);
       });
     }
@@ -498,6 +557,8 @@ function mountPage(): Array<() => void> {
 
   const initialLang = getLang();
   applyDomTranslations(initialLang);
+  applyDocMeta(initialLang);
+  root.removeAttribute('data-sl-pending');
 
   // Botón para abrir la paleta Ctrl+K desde tarjetas o contenido de página.
   const onPageClick = (e: Event) => {
@@ -533,25 +594,45 @@ function mountPage(): Array<() => void> {
   cleanups.push(() => document.removeEventListener('click', onPageClick));
 
   // Breadcrumbs y detalles en docs.
-  $$('[data-breadcrumb]').forEach((el) => keep(createBreadcrumb(el, { label: UI_TEXT[initialLang]['docs.breadcrumb'] })));
+  // Migas en los dos idiomas: se leen del marcado (<L es en>) antes de que el kit lo reemplace.
+  const crumbsIn = (el: HTMLElement, lang: Lang) =>
+    $$<HTMLLIElement>('li', el).map((li) => {
+      const link = li.querySelector('a');
+      const label = (li.querySelector(`[data-lang="${lang}"]`)?.textContent ?? li.textContent ?? '').trim();
+      return { label, href: link?.getAttribute('href') ?? undefined };
+    });
+  const breadcrumbs = $$('[data-breadcrumb]').map((el) => {
+    const items = { es: crumbsIn(el, 'es'), en: crumbsIn(el, 'en') };
+    const inst = createBreadcrumb(el, { items: items[initialLang], label: UI_TEXT[initialLang]['docs.breadcrumb'] });
+    keep(inst);
+    return { inst, items };
+  });
   $$('[data-docs-details]').forEach((el) => keep(createDetails(el)));
 
   // Bloques de código (copiar y resaltado). Las islas React montan los suyos.
   const plain = new Set(['toml', 'text', 'txt']);
-  $$('.mk-code-block:not([data-mk-ready])').forEach((el) => {
-    if (el.closest('astro-island')) return;
+  const mountCodeBlock = (el: HTMLElement) => {
+    if (el.hasAttribute('data-mk-ready')) return;
     const raw = el.dataset.lang ?? 'text';
     const lang = raw === 'powershell' || raw === 'ps1' || raw === 'bash' ? 'shell' : raw;
+    const en = getLang() === 'en';
     keep(
       createCodeBlock(el, {
         language: lang,
         title: el.dataset.title || undefined,
         highlight: !plain.has(lang),
-        copyLabel: 'Copiar',
-        copiedLabel: 'Copiado',
-        errorLabel: 'No se pudo copiar',
+        copyLabel: en ? 'Copy' : 'Copiar',
+        copiedLabel: en ? 'Copied' : 'Copiado',
+        errorLabel: en ? 'Could not copy' : 'No se pudo copiar',
       }),
     );
+  };
+  $$('.mk-code-block:not([data-mk-ready])').forEach((el) => {
+    if (el.closest('astro-island')) return;
+    // La versión de la página en el otro idioma está oculta: su código se resalta después, sin prisa.
+    const pageLang = el.closest('.prose[data-lang]')?.getAttribute('data-lang');
+    if (pageLang && pageLang !== initialLang) later(() => mountCodeBlock(el));
+    else mountCodeBlock(el);
   });
 
   // Hero: SplitText por líneas + stagger en subtítulo/CTAs + tiburón interactivo.
@@ -1302,6 +1383,8 @@ function mountPage(): Array<() => void> {
         heroMask = null;
       }
       applyDomTranslations(lang);
+      applyDocMeta(lang);
+      breadcrumbs.forEach(({ inst, items }) => inst.setItems(items[lang]));
       if (heroTitle && !reduced()) {
         blurIn(heroTitle, { from: 'soft', duration: 0.35 });
       }

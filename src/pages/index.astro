@@ -8,6 +8,7 @@ import HarnessFlow from '../components/HarnessFlow.tsx';
 import WaveDivider from '../components/WaveDivider.astro';
 import AsciiShark from '../components/AsciiShark.astro';
 import { RELEASES_URL, REPO_URL } from '../lib/site';
+import { UI_TEXT } from '../lib/i18n';
 
 import chatDark from '../assets/shots/final-unified-chat-dark.png';
 import chatLight from '../assets/shots/final-unified-chat-light.png';
@@ -74,6 +75,8 @@ const showcaseTabs = [
 <Base
   title="Selachi: terminal para Windows hecha para agentes de IA"
   description="Terminal nativa en Rust y GPUI para Windows: uso de tokens y coste, panel de git, chat con Claude Code, Codex, OpenCode, Gemini y Antigravity, y un harness para delegar entre agentes. Unos 86 MB de RAM en reposo."
+  titleEn={UI_TEXT.en['meta.title']}
+  descriptionEn={UI_TEXT.en['meta.description']}
   path="/"
 >
   <section class="hero" aria-labelledby="hero-title" data-hero>

@@ -1,0 +1,13 @@
+---
+/**
+ * Texto en los dos idiomas. Se muestra el del atributo `data-sl-lang` de <html>, que el script del
+ * <head> fija antes del primer pintado: cambiar de idioma no recarga ni parpadea (ver global.css).
+ */
+interface Props {
+  es: string;
+  en: string;
+}
+const { es, en } = Astro.props;
+---
+
+<span data-lang="es">{es}</span><span data-lang="en" lang="en">{en}</span>

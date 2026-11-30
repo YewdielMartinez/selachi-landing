@@ -1,0 +1,80 @@
+---
+title: Install
+description: "How to install Selachi on Windows with the per-user installer, install it silently, uninstall it or build it from source."
+order: 1
+---
+
+import Callout from '../../components/Callout.astro';
+
+Selachi is **Windows** only. It does not need administrator rights.
+
+## With the installer
+
+1. Download `Selachi-Setup-<version>.exe` from the [Releases page on GitHub](https://github.com/YewdielMartinez/selachi/releases).
+2. Open it and follow the wizard. It installs to `%LOCALAPPDATA%\Programs\Selachi`.
+3. Open Selachi from the Start menu.
+
+<Callout tone="warn" title="The installer is not signed yet">
+  Windows SmartScreen may show "Windows protected your PC" the first time. Code signing is pending (there is no certificate yet). If you want to verify the download, the release includes `SHA256SUMS.txt`.
+</Callout>
+
+### What it installs
+
+| File | What for |
+|---|---|
+| `selachi.exe` | The application |
+| `selachi-agent.exe` | Console CLI for the delegation harness (`run`, `list`, `status`…) |
+| `assets\onboarding\shark.gif` | The welcome GIF |
+| Licenses | Selachi's MIT license and the third-party licenses |
+
+The fonts (DM Sans and Geist Mono) are embedded in `selachi.exe`. Syntax-highlighting grammars are **not** included in the base version: you download them from Settings → Plugins.
+
+### Wizard options
+
+All of them are unchecked by default. The Start menu shortcut is always created.
+
+- **Desktop icon.**
+- **Add the folder to the user PATH**, so you can run `selachi-agent` from any terminal.
+- **"Open in Selachi"** in the File Explorer context menu. On Windows 11 it appears under "Show more options".
+
+## Silent install
+
+```powershell
+Selachi-Setup-x.y.z.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /TASKS="addtopath,contextmenu,desktopicon"
+```
+
+To update while the app is open:
+
+```powershell
+Selachi-Setup-x.y.z.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS
+```
+
+## Uninstall
+
+From Windows "Installed apps", or silently:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Selachi\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+```
+
+By default it **keeps your data** in `%APPDATA%\Selachi`. The interactive uninstaller asks "Also delete your data?" (default: No). For a silent uninstall, add `/DELETEDATA` to delete it.
+
+## Build from source
+
+You need Windows and the Rust toolchain.
+
+```powershell
+git clone https://github.com/YewdielMartinez/selachi.git
+cd Selachi
+cargo build --release   # produces target\release\selachi.exe
+```
+
+To build the installer yourself you need Inno Setup 6.3 or later:
+
+```powershell
+./packaging/installer/build.ps1
+```
+
+## Next step
+
+Continue with [Getting started](/docs/primeros-pasos/).

@@ -1,0 +1,72 @@
+---
+title: Shortcuts
+description: "Every Selachi keyboard shortcut, its default value and how to change it."
+order: 4
+---
+
+These are the shortcuts Selachi defines by default. All of them can be changed in Settings → Keyboard or in the `[keybindings]` section of `config.toml`; only the differences from the defaults are saved.
+
+## Window and tabs
+
+| Shortcut | Action |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>K</kbd> | Command palette |
+| <kbd>Ctrl</kbd> <kbd>N</kbd> | New tab (terminal or chat) |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>N</kbd> | New terminal |
+| <kbd>Ctrl</kbd> <kbd>W</kbd> | Close tab |
+| <kbd>Ctrl</kbd> <kbd>Tab</kbd> | Next tab |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Tab</kbd> | Previous tab |
+| <kbd>Ctrl</kbd> <kbd>1</kbd> … <kbd>9</kbd> | Go to tab 1 … 9 |
+| <kbd>F11</kbd> | Full screen |
+| <kbd>Ctrl</kbd> <kbd>,</kbd> | Open Settings |
+
+## Panels and layout
+
+| Shortcut | Action |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>L</kbd> | Layout panel |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>T</kbd> | Switch theme |
+| <kbd>Ctrl</kbd> <kbd>B</kbd> | Collapse the sidebar |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>A</kbd> | Next waiting agent |
+
+## Focus
+
+| Shortcut | Action |
+|---|---|
+| <kbd>F6</kbd> | Next area (sidebar, terminal, panel) |
+| <kbd>Shift</kbd> <kbd>F6</kbd> | Previous area |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>E</kbd> | Focus the sidebar |
+| <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>`</kbd> | Focus the terminal |
+
+## Terminal
+
+| Shortcut | Action |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>↑</kbd> | Previous command block |
+| <kbd>Ctrl</kbd> <kbd>↓</kbd> | Next command block |
+| <kbd>Tab</kbd> | Accepts the grey suggestion or opens the completion menu (PowerShell, `smart` mode) |
+| <kbd>Ctrl</kbd> <kbd>→</kbd> | Accepts the next word of the suggestion |
+
+Command blocks need shell integration (OSC 133); without it the keys go to the shell.
+
+## In the chat and the viewer
+
+| Shortcut | Action |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>C</kbd> | Copies the selected text |
+| <kbd>Ctrl</kbd> <kbd>A</kbd> | Selects the whole message |
+| Double click / triple click | Selects a word / a paragraph |
+| <kbd>Esc</kbd> | Closes drawers, menus and notices |
+| <kbd>Delete</kbd> | On a focused sidebar row, closes its tab |
+
+## Changing a shortcut
+
+In `config.toml`, the key is the action identifier and the value is the shortcut:
+
+```toml
+[keybindings]
+"tab.new_terminal" = "ctrl+shift+t"
+"theme.toggle" = "ctrl+alt+t"
+```
+
+Identifiers such as `tab.new`, `tab.close`, `layout.toggle`, `sidebar.toggle`, `palette.toggle` or `block.prev` are listed in Settings → Keyboard. If two actions share a shortcut, only one keeps it and Settings points it out. Shortcuts without a modifier (a single letter) are rejected so they don't steal keys from the terminal: use <kbd>Ctrl</kbd>, <kbd>Alt</kbd>, <kbd>Win</kbd> or a function key.

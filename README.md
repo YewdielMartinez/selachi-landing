@@ -36,6 +36,7 @@ SITE_URL=https://tu-dominio npm run build
 | `src/pages/index.astro` | Landing |
 | `src/pages/docs/[...slug].astro` | Plantilla de la documentación |
 | `src/content/docs/*.mdx` | Páginas: Instalar, Primeros pasos, Agentes y delegación, Atajos, Configuración |
+| `src/content/docs-en/*.mdx` | Su traducción al inglés (mismo nombre de archivo) |
 | `src/components/` | Cabecera, pie, capturas, funciones, rendimiento y la isla `HarnessFlow` |
 | `src/scripts/main.ts` | Monta y desmonta las piezas de motion-kit en cada navegación |
 | `src/lib/site.ts` | URL del repo y de releases, navegación y medidas de rendimiento |
@@ -43,7 +44,8 @@ SITE_URL=https://tu-dominio npm run build
 
 ## Diseño
 
-- **Tema**: el tema `oled` de motion-kit: negro puro en oscuro y blanco puro en claro. Por defecto sigue al sistema; el interruptor de la cabecera guarda la elección (`localStorage`, clave `selachi-theme`).
+- **Tema**: el tema `oled` de motion-kit: negro puro en oscuro y blanco puro en claro. La primera visita es en **claro**; el interruptor de la cabecera guarda la elección (`localStorage`, clave `selachi-theme`), que manda a partir de ahí.
+- **Idioma**: español e inglés sin recargar (`localStorage`, clave `selachi-lang`). La documentación tiene las dos versiones en `src/content/docs` (es) y `src/content/docs-en` (en, mismo id) y cada página lleva ambas: se ve la de `html[data-sl-lang]`, que el script del `<head>` fija antes del primer pintado.
 - **Acentos**: `#00AAFF` para señales (indicadores, barras, foco en oscuro) y `#005EEB` para la acción principal.
 - **Tipografía**: DM Sans para todo (también la marca «Selachi») y Geist Mono para código y etiquetas, ambas auto-hospedadas con Fontsource.
 - **Movimiento**: componentes y recetas GSAP de motion-kit; scroll suave con [Lenis](https://github.com/darkroomengineering/lenis) (solo con ratón/trackpad, cargado aparte). Todo respeta `prefers-reduced-motion`.
